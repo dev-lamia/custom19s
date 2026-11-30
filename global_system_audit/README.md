@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Odoo | 19 |
-| Version | 19.0.3.0.0 |
+| Version | 19.0.4.0.0 |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-11-30 |
 | Verification | Static checks only; Enterprise Studio runtime not verified |
@@ -30,3 +30,6 @@ The base ORM hooks capture eligible create/write/unlink calls into a restricted 
 7. Benchmark imports and verify rollback behavior on a development database.
 
 Runtime test not performed. Enterprise Studio source and live database were unavailable. Browser referrer routing is best effort, not guaranteed for all Studio routes. Global interception may miss overrides that bypass base ORM hooks.
+
+## Report tracking (19.0.4.0.0)
+Effective QWeb architecture is compared before and after supported create/write operations. Text changes show short old/new text; field expressions are withheld. Backup views and unchanged resolved templates do not produce chatter notes. Complex changes use Report Layout Changed; unresolved templates use Report Updated. All QWeb views are treated as report-like templates, not only registered reports. Notes use existing Studio record routing; no extra menu. Multiple distinct writes may still produce multiple notes. Static literal template text is visible to readers of the target chatter; do not embed secrets in templates. Runtime Studio tests are pending. Documentation updated: 2026-11-30.

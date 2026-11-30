@@ -9,6 +9,8 @@ from markupsafe import Markup
 from odoo import api, fields, models, _
 
 from .view_diff import semantic_changes
+from .report_diff import report_changes
+from lxml import etree
 
 _logger = logging.getLogger(__name__)
 
@@ -60,7 +62,7 @@ class Base(models.AbstractModel):
         return result
 
     def _global_audit_emit(self, operation, changes, record_id, record_name, actor, view_notes=None):
-        if not changes and operation == 'write':
+        if not changes and operation == 'write' and not view_notes:
             return
         details = json.dumps(changes, default=str, ensure_ascii=False, indent=2)
         # Central logging is deliberately fail-closed for successful captured operations.
@@ -112,6 +114,9 @@ class Base(models.AbstractModel):
             target = self._global_audit_studio_target(actor)
         elif self._name.startswith(TECHNICAL_PREFIXES):
             target = None
+        if self._name == 'ir.ui.view' and operation != 'unlink' and self._global_audit_is_report():
+            if not view_notes or self._global_audit_is_backup():
+                return
         if target and (lines or operation != 'write'):
             try:
                 with self.env.cr.savepoint():
@@ -178,6 +183,36 @@ class Base(models.AbstractModel):
         return Markup('<li>%s: %s</li>') % (
             label, display(change.get('new', change.get('old', _('Changed')))))
 
+    def _global_audit_is_report(self):
+        return self._name == 'ir.ui.view' and self.type == 'qweb'
+
+    def _global_audit_is_backup(self):
+        return 'web_studio_backup' in (self.name or '') or 'web_studio_backup' in (self.key or '')
+
+    def _global_audit_report_snapshot(self):
+        if not self or not self._global_audit_is_report():
+            return None
+        root = self
+        seen = set()
+        while root.inherit_id and root.id not in seen:
+            seen.add(root.id)
+            root = root.inherit_id
+        try:
+            with self.env.cr.savepoint():
+                arch = root._get_combined_arch()
+                return (etree.tostring(arch, encoding='unicode'), root.name or 'Report')
+        except Exception:
+            _logger.debug('Unable to resolve report architecture', exc_info=True)
+            return None
+
+    def _global_audit_report_notes(self, before):
+        if self._global_audit_is_backup():
+            return []
+        after = self._global_audit_report_snapshot()
+        if before and after:
+            return report_changes(before[0], after[0], after[1])
+        return [('Report Updated', 'Report template changed')]
+
     def _global_audit_view_notes(self, previous):
         if self._name != 'ir.ui.view':
             return None
@@ -190,14 +225,21 @@ class Base(models.AbstractModel):
     def create(self, vals_list):
         enabled = self._global_audit_enabled()
         actor = self.env.user
+        report_before = {}
+        if enabled and self._name == 'ir.ui.view':
+            for index, vals in enumerate(vals_list):
+                if vals.get('inherit_id'):
+                    parent = self.browse(vals['inherit_id']).exists()
+                    report_before[index] = parent._global_audit_report_snapshot()
         records = super().create(vals_list)
         if enabled:
-            for record, vals in zip(records, vals_list):
+            for index, (record, vals) in enumerate(zip(records, vals_list)):
                 snapshot = record._global_audit_snapshot(vals)
                 record._global_audit_emit('create', {
                     name: {'new': value} for name, value in snapshot.items()
                 }, record.id, str(snapshot.get('name') or '%s #%s' % (record._name, record.id)), actor,
-                    view_notes=record._global_audit_view_notes(''))
+                    view_notes=(record._global_audit_report_notes(report_before.get(index))
+                                if record._global_audit_is_report() else record._global_audit_view_notes('')))
         return records
 
     def write(self, vals):
@@ -207,6 +249,8 @@ class Base(models.AbstractModel):
         before = {record.id: record._global_audit_snapshot(vals) for record in self}
         previous_views = ({r.id: r.arch_db for r in self}
                           if self._name == 'ir.ui.view' else {})
+        report_before = ({r.id: r._global_audit_report_snapshot() for r in self
+                          if r._global_audit_is_report()} if self._name == 'ir.ui.view' else {})
         result = super().write(vals)
         for record in self.exists():
             old = before[record.id]
@@ -229,7 +273,9 @@ class Base(models.AbstractModel):
                 operation = 'unarchive' if new['active'] else 'archive'
             record._global_audit_emit(operation, changes, record.id,
                                       str(record.display_name or '%s #%s' % (record._name, record.id)), actor,
-                                      view_notes=record._global_audit_view_notes(previous_views.get(record.id)))
+                                      view_notes=(record._global_audit_report_notes(report_before.get(record.id))
+                                                  if record._global_audit_is_report() else
+                                                  record._global_audit_view_notes(previous_views.get(record.id))))
         return result
 
     def unlink(self):

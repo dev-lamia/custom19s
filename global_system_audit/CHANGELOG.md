@@ -1,3 +1,10 @@
+# 19.0.4.0.0 — 2026-11-30
+
+- [Fixed] Compare effective QWeb templates for readable text and label changes.
+- [Fixed] Suppress backup-view and unchanged effective-template chatter notes.
+- [Changed] Use concise report layout fallback; no technical view identifier in report chatter.
+- Runtime verification pending.
+
 # 19.0.3.0.0 — 2026-11-30
 
 - [Changed] Compact chatter notes; semantic comparison of supported Studio view attributes.
