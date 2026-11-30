@@ -1,5 +1,14 @@
 # Changelog
 
+## [19.0.7.0.0] - 2026-11-30
+
+- [Fixed] Studio changes now reach the form chatter for all Odoo 19 record URLs: action paths (`/odoo/contacts/7`), model routes (`/odoo/res.partner/7`, `/odoo/m-model/7`), XML-id actions (`/odoo/action-sale.action_orders/7`) and numeric actions. Previously only `/odoo/action-<number>/<id>` was recognised.
+- [Fixed] The form record open when Studio starts is remembered per browser tab (sessionStorage), so it is still known after Studio replaces the URL or reloads the page. Leaving the form outside Studio clears it.
+- [Changed] Form model is sent as a hint; a hint that disagrees with the URL routes nowhere.
+- [Changed] Studio view notes now show Field Added / Field Removed / Field Moved with field labels; the generic fallback says e.g. "Form view of Contact" instead of the technical view name.
+- [Changed] Field creation notes show label, technical name, type and model; action/report notes show name changes. Technical "changed" lines are no longer listed on creation.
+- [Test] Route resolution, view structure, HTTP Studio-save and headless Chrome tests added; 8/8 pass on Odoo 19 Community. Enterprise Studio UI not tested.
+
 ## [19.0.6.0.0] - 2026-11-30
 
 - [Changed] Add same-tab form-path header for backend RPCs and resolve supported numeric form routes with access checks.

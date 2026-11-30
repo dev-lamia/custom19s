@@ -3,11 +3,11 @@
 | Item | Value |
 |---|---|
 | Odoo | 19 |
-| Version | 19.0.5.0.0 |
+| Version | 19.0.7.0.0 |
 | Technical addon name | `global_system_audit` |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-11-30 |
-| Verification | Static checks only; Enterprise Studio runtime not verified |
+| Verification | 19.0.7.0.0: 8 Odoo tests pass on Odoo 19 Community incl. headless Chrome; Enterprise Studio UI not available |
 
 ## Install / upgrade
 Replace the existing addon directory, restart Odoo, and upgrade `global_system_audit` (`-u global_system_audit -d DATABASE`). The upgrade migration removes the old audit menus. Existing hidden audit records remain. No new app or dashboard is exposed.
@@ -69,3 +69,40 @@ Proposed test: open a saved Product from a numeric action route, enter Studio,
 swap two menus and confirm. Inspect the request header and check Product chatter
 after leaving Studio. Repeat with rename, another browser tab, a non-admin user,
 Sales Taxes and report labels. Ensure no note is routed to an unrelated record.
+
+## 19.0.7.0.0 — Studio changes in chatter
+
+Documentation updated: 2026-11-30.
+
+How it works: when a saved form record is open (for example a Product or Contact),
+the browser remembers that record for the current tab. When you enter Studio from
+that form, every Studio save request carries the record's URL and model. The server
+resolves it, checks that you are a Settings administrator with read and write access,
+and posts an internal note in that record's chatter.
+
+Supported record URLs: `/odoo/<action path>/<id>`, `/odoo/<model.name>/<id>`,
+`/odoo/m-<model>/<id>`, `/odoo/action-<module.xmlid>/<id>`, `/odoo/action-<id>/<id>`,
+including nested breadcrumbs and a trailing `/studio`.
+
+Notes posted for Studio work: Field Added / Removed / Moved, Field Label Changed,
+Visibility / Required / Readonly Changed, New Field Created (label, name, type, model),
+Menu Created / Label / Position changed, report text and label changes, and a short
+"View Updated: Form view of <model>" when the change cannot be classified.
+
+Not routed (no note): Studio opened from a list, kanban or the home menu without a
+saved record open first; unsaved (new) records; models without chatter; users who are
+not Settings administrators. Changes are posted on the record you came from, which is
+an anchor for the note, not a claim that the change only affects that record.
+
+Upgrade: `-u global_system_audit`, then hard-refresh the browser (Ctrl+Shift+R) so the
+new JavaScript asset loads.
+
+Proposed test: open a saved Contact (`/odoo/contacts/<id>`), enter Studio, add a field,
+rename a label, hide a field, close Studio, and check the Contact chatter. Repeat from a
+Product and a Sales Order. Open Studio from a list view: expect no note.
+
+Verified 2026-11-30 on Odoo 19.0 Community (`--test-tags /global_system_audit`, 8 tests,
+0 failures): URL route resolution, Studio-style view and menu RPC writes posting to the
+contact chatter, backend asset bundle build, and a headless Chrome test confirming the
+form context survives a Studio URL and is cleared outside Studio. Enterprise Studio itself
+was not available; its exact URL and save requests should be confirmed with the test above.

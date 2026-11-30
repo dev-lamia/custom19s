@@ -1,6 +1,6 @@
 {
     'name': 'Chatter Log',
-    'version': '19.0.6.0.0',
+    'version': '19.0.7.0.0',
     'author': 'Softeko_Lamia',
     'category': 'Customizations',
     'depends': ['base', 'mail', 'web'],

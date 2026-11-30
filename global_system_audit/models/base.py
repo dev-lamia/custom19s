@@ -109,18 +109,23 @@ class Base(models.AbstractModel):
                 continue
             label = field.string or name
             if ((self._name == 'ir.ui.menu' and name in ('name', 'sequence', 'parent_id'))
-                    or (self._name == 'ir.model.fields' and name in ('field_description', 'name'))):
+                    or (self._name == 'ir.model.fields'
+                        and name in ('field_description', 'name', 'ttype', 'model_id',
+                                     'required', 'relation'))
+                    or (self._name in ('ir.actions.act_window', 'ir.actions.report')
+                        and name in ('name', 'view_mode'))):
                 lines.append(self._global_audit_line(label, change, name))
             elif not self._name.startswith(TECHNICAL_PREFIXES) and field.type in VISIBLE_TYPES:
                 lines.append(self._global_audit_line(label, change, name))
-            elif self._name.startswith(TECHNICAL_PREFIXES):
+            elif self._name.startswith(TECHNICAL_PREFIXES) and operation == 'write':
                 lines.append(Markup('<li>%s: changed</li>') % label)
         # Compact internal note; never expose raw view architecture.
         if self._name == 'ir.ui.view':
             lines = [Markup('<p><strong>%s:</strong> %s</p>') % (heading, detail)
                      for heading, detail in (view_notes or [])]
             if not lines:
-                lines = [Markup('<p><strong>%s:</strong> %s</p>') % (title, record_name)]
+                lines = [Markup('<p><strong>%s:</strong> %s</p>') % (
+                    title, self._global_audit_view_label(record_name))]
             body = Markup('').join(lines)
         else:
             body = Markup('<p><strong>%s</strong>%s</p>') % (
@@ -145,40 +150,98 @@ class Base(models.AbstractModel):
                 _logger.warning('Source chatter failed for %s:%s', self._name, record_id,
                                 exc_info=True)
 
+    def _global_audit_view_label(self, fallback):
+        """Readable view name, e.g. "Form view of Product", without XML ids."""
+        if self._name != 'ir.ui.view' or len(self) != 1 or not self.exists():
+            return fallback
+        model = self.env['ir.model']._get(self.model) if self.model else None
+        kind = dict(self._fields['type']._description_selection(self.env)).get(
+            self.type, self.type or '')
+        if model:
+            return _('%(kind)s view of %(model)s', kind=kind, model=model.name)
+        return fallback
+
     def _global_audit_has_chatter(self):
         return len(self) == 1 and 'message_ids' in self._fields and hasattr(self, '_message_log')
 
     def _global_audit_studio_target(self, actor):
         # Route per request; never use a session-wide last active record.
-        if not request or not actor.has_group('base.group_system'):
+        try:
+            if not request or not request.httprequest:
+                return None
+        except RuntimeError:
+            return None
+        if not actor.has_group('base.group_system'):
             return None
         headers = request.httprequest.headers
-        paths = (headers.get('X-Chatter-Form-Path', ''),
-                 urlsplit(headers.get('Referer', '')).path)
-        for path in paths:
-            # Support nested action breadcrumbs and normal or Studio form routes.
-            matches = list(re.finditer(r'/action-(\d+)/(\d+)(?=/|$)', path))
-            if not path.startswith('/odoo/') or not matches:
-                continue
-            match = matches[-1]
-            suffix = path[match.end():].rstrip('/')
-            if suffix not in ('', '/studio'):
-                continue
+        hint = (headers.get('X-Chatter-Form-Model') or '').strip()
+        candidates = ((headers.get('X-Chatter-Form-Path', ''), hint),
+                      (urlsplit(headers.get('Referer', '')).path, ''))
+        for path, model_hint in candidates:
             try:
-                action = self.env['ir.actions.act_window'].with_user(actor).browse(
-                    int(match[1])).exists()
-                if not action or action.res_model not in self.env.registry.models:
-                    continue
-                target = self.env[action.res_model].with_user(actor).browse(
-                    int(match[2])).exists()
-                if not target or not target._global_audit_has_chatter():
-                    continue
-                target.check_access('read')
-                target.check_access('write')
-                return target
+                target = self._global_audit_route_record(path, model_hint, actor)
             except Exception:
                 _logger.debug('Chatter form resolution failed', exc_info=True)
+                target = None
+            if target:
+                return target
         return None
+
+    @api.model
+    def _global_audit_route_model(self, segment, actor):
+        """Model behind one Odoo 17+ URL segment, or None.
+
+        Supported: action-<id>, action-<module.xmlid>, <action path>,
+        <model.name> and m-<model>.
+        """
+        actions = self.env['ir.actions.actions'].with_user(actor)
+        action = actions.browse()
+        if segment.startswith('action-'):
+            key = segment[len('action-'):]
+            if key.isdigit():
+                action = actions.browse(int(key)).exists()
+            elif '.' in key:
+                record = self.env.ref(key, raise_if_not_found=False)
+                if record and record._name.startswith('ir.actions.'):
+                    action = actions.browse(record.id).exists()
+        elif segment.startswith('m-'):
+            return segment[2:]
+        elif '.' in segment:
+            return segment
+        elif re.fullmatch(r'[\w-]+', segment):
+            action = actions.search([('path', '=', segment)], limit=1)
+        if action and action.type == 'ir.actions.act_window':
+            return self.env['ir.actions.act_window'].with_user(actor).browse(action.id).res_model
+        return None
+
+    @api.model
+    def _global_audit_route_record(self, path, model_hint, actor):
+        """Saved form record behind an /odoo/... route, checked for the actor."""
+        if not path:
+            return None
+        segments = [part for part in path.split('/') if part]
+        if not segments or segments[0] not in ('odoo', 'scoped_app'):
+            return None
+        segments = segments[1:]
+        if segments and segments[-1] == 'studio':
+            segments = segments[:-1]
+        # The record is the last segment; its action/model is the one before it.
+        if len(segments) < 2 or not segments[-1].isdigit() or segments[-2].isdigit():
+            return None
+        record_id = int(segments[-1])
+        model = self._global_audit_route_model(segments[-2], actor)
+        if model_hint:
+            if model and model != model_hint:
+                return None  # ambiguous: never risk posting on the wrong record
+            model = model_hint
+        if not model or model not in self.env.registry.models:
+            return None
+        target = self.env[model].with_user(actor).browse(record_id).exists()
+        if not target or not target._global_audit_has_chatter():
+            return None
+        target.check_access('read')
+        target.check_access('write')
+        return target
 
     def _global_audit_title(self, operation, changes):
         if self._name == 'ir.ui.menu':

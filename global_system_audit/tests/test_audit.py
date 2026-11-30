@@ -34,3 +34,30 @@ class TestGlobalAudit(TransactionCase):
         self.assertTrue(partner._global_audit_skip_field('access_token', field))
         self.assertTrue(partner._global_audit_skip_field('password', field))
         self.assertFalse(partner._global_audit_skip_field('name', field))
+
+    def test_studio_route_resolution(self):
+        """Odoo 17+ form URLs resolve to the record, Studio suffix included."""
+        admin = self.env.ref('base.user_admin')
+        partner = self.env['res.partner'].create({'name': 'Route Test Partner'})
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Route Test', 'res_model': 'res.partner', 'path': 'chatter-log-route-test',
+        })
+        resolve = self.env['res.partner']._global_audit_route_record
+        for path in ('/odoo/res.partner/%s' % partner.id,
+                     '/odoo/action-%s/%s' % (action.id, partner.id),
+                     '/odoo/action-%s/%s/studio' % (action.id, partner.id),
+                     '/odoo/chatter-log-route-test/%s' % partner.id,
+                     '/odoo/action-base.action_partner_form/%s' % partner.id):
+            self.assertEqual(resolve(path, '', admin), partner, path)
+        self.assertEqual(resolve('/odoo/chatter-log-route-test', '', admin) or None, None)
+        # A conflicting model hint must never route the note anywhere.
+        self.assertFalse(resolve('/odoo/res.partner/%s' % partner.id, 'res.users', admin))
+        self.assertEqual(resolve('/odoo/unknown-path/%s' % partner.id, 'res.partner', admin), partner)
+
+    def test_studio_view_structure_notes(self):
+        from ..models.view_diff import semantic_changes
+        before = ("<data><xpath expr=\"//field[@name='email']\" position=\"after\">"
+                  "<field name=\"x_ref\" string=\"Ref\"/></xpath></data>")
+        after = before.replace('</data>', "<xpath expr=\"//field[@name='vat']\" position=\"replace\"/></data>")
+        self.assertEqual(semantic_changes('', before, {'x_ref': 'Ref'}), [('Field Added', 'Ref')])
+        self.assertEqual(semantic_changes(before, after, {'vat': 'Tax ID'}), [('Field Removed', 'Tax ID')])
