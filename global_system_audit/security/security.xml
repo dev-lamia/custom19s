@@ -1,0 +1,5 @@
+<odoo>
+    <record id="group_audit_reader" model="res.groups">
+        <field name="name">System Audit Reader</field>
+    </record>
+</odoo>
