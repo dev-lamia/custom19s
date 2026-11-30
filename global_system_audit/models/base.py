@@ -128,7 +128,8 @@ class Base(models.AbstractModel):
             if lines:
                 body += Markup('<ul>') + Markup('').join(lines) + Markup('</ul>')
         target = self if operation != 'unlink' and self._global_audit_has_chatter() else None
-        if self._name in ('ir.ui.menu', 'ir.ui.view', 'ir.model.fields'):
+        if self._name in ('ir.ui.menu', 'ir.ui.view', 'ir.model.fields',
+                          'ir.actions.report', 'ir.actions.act_window'):
             target = self._global_audit_studio_target(actor)
         elif self._name.startswith(TECHNICAL_PREFIXES):
             target = None
@@ -148,26 +149,36 @@ class Base(models.AbstractModel):
         return len(self) == 1 and 'message_ids' in self._fields and hasattr(self, '_message_log')
 
     def _global_audit_studio_target(self, actor):
-        # Same-request browser referrer only; never guess a record from another tab.
-        # A model/action match and actor access are mandatory.
+        # Route per request; never use a session-wide last active record.
         if not request or not actor.has_group('base.group_system'):
             return None
-        path = urlsplit(request.httprequest.headers.get('Referer', '')).path
-        match = re.search(r'/action-(\d+)/(\d+)/studio(?:/|$)', path)
-        if not match:
-            return None
-        action = self.env['ir.actions.act_window'].with_user(actor).browse(int(match[1])).exists()
-        if not action or action.res_model not in self.env.registry.models:
-            return None
-        target = self.env[action.res_model].with_user(actor).browse(int(match[2])).exists()
-        if not target or not target._global_audit_has_chatter():
-            return None
-        try:
-            target.check_access('read')
-            target.check_access('write')
-        except Exception:
-            return None
-        return target
+        headers = request.httprequest.headers
+        paths = (headers.get('X-Chatter-Form-Path', ''),
+                 urlsplit(headers.get('Referer', '')).path)
+        for path in paths:
+            # Support nested action breadcrumbs and normal or Studio form routes.
+            matches = list(re.finditer(r'/action-(\d+)/(\d+)(?=/|$)', path))
+            if not path.startswith('/odoo/') or not matches:
+                continue
+            match = matches[-1]
+            suffix = path[match.end():].rstrip('/')
+            if suffix not in ('', '/studio'):
+                continue
+            try:
+                action = self.env['ir.actions.act_window'].with_user(actor).browse(
+                    int(match[1])).exists()
+                if not action or action.res_model not in self.env.registry.models:
+                    continue
+                target = self.env[action.res_model].with_user(actor).browse(
+                    int(match[2])).exists()
+                if not target or not target._global_audit_has_chatter():
+                    continue
+                target.check_access('read')
+                target.check_access('write')
+                return target
+            except Exception:
+                _logger.debug('Chatter form resolution failed', exc_info=True)
+        return None
 
     def _global_audit_title(self, operation, changes):
         if self._name == 'ir.ui.menu':

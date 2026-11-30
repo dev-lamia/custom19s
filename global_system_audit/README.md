@@ -46,3 +46,26 @@ Effective QWeb architecture is compared before and after supported create/write 
 
 ### Proposed regression checks
 Change product Sales Taxes from one tax to another; check actual tax display names. Repeat the same tax assignment; expect no custom change note. Clear taxes; expect None. Send quotation; expect no custom Security Token note. Repeat Studio label and report edit tests. Test restricted users and cross-company related records. Odoo runtime tests are included but not executed here.
+
+## 19.0.6.0.0 — Form routing
+
+Documentation updated: 2026-11-30. The backend asset `static/src/js/form_context.js`
+adds the current tab's Odoo form path to same-origin POST RPC requests. The backend
+resolves numeric action/record routes, validates administrator access and target
+read/write access, and posts supported Studio menu, view, field and action changes
+as internal notes. Referrer remains a fallback. Existing business record tracking
+continues on the changed record. No additional menu is created.
+
+Limitations: this is not universal active-form detection. Named action URLs,
+list-only Studio sessions, unsaved records, report editors that replace the form
+URL, unsupported request transports and non-administrator Studio users may not
+resolve a target. Cross-record business updates are not automatically redirected
+because doing so could disclose restricted information. Related-record values
+and report literals require review of chatter audience permissions. Direct SQL,
+file changes and operations bypassing the base ORM hooks remain outside coverage.
+Multiple writes may create multiple notes. Enterprise runtime not verified.
+
+Proposed test: open a saved Product from a numeric action route, enter Studio,
+swap two menus and confirm. Inspect the request header and check Product chatter
+after leaving Studio. Repeat with rename, another browser tab, a non-admin user,
+Sales Taxes and report labels. Ensure no note is routed to an unrelated record.

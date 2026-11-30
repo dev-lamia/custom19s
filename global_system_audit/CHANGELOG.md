@@ -1,3 +1,11 @@
+# Changelog
+
+## [19.0.6.0.0] - 2026-11-30
+
+- [Changed] Add same-tab form-path header for backend RPCs and resolve supported numeric form routes with access checks.
+- [Changed] Route report and window action changes to eligible form chatter.
+- [Docs] Document unsupported routes and proposed tests. Enterprise runtime not verified.
+
 # 19.0.5.0.0 — 2026-11-30
 
 - [Changed] Rename display name to Chatter Log; retain technical addon identity for upgrades.
