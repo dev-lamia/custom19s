@@ -8,6 +8,8 @@ from odoo.http import request
 from markupsafe import Markup
 from odoo import api, fields, models, _
 
+from .view_diff import semantic_changes
+
 _logger = logging.getLogger(__name__)
 
 # Internal communication, sessions, and binary payloads are intentionally excluded.
@@ -43,7 +45,7 @@ class Base(models.AbstractModel):
             # Configuration values and executable code may contain arbitrary secrets.
             if self._name == 'ir.config_parameter' and name == 'value':
                 continue
-            if name in ('code', 'arch', 'arch_db', 'arch_prev', 'body_html'):
+            if name in ('code', 'arch', 'arch_db', 'arch_prev', 'arch_blob', 'body_html'):
                 continue
             try:
                 value = self[name]
@@ -57,7 +59,7 @@ class Base(models.AbstractModel):
                 continue
         return result
 
-    def _global_audit_emit(self, operation, changes, record_id, record_name, actor):
+    def _global_audit_emit(self, operation, changes, record_id, record_name, actor, view_notes=None):
         if not changes and operation == 'write':
             return
         details = json.dumps(changes, default=str, ensure_ascii=False, indent=2)
@@ -72,8 +74,6 @@ class Base(models.AbstractModel):
             'category': 'technical' if self._name.startswith(TECHNICAL_PREFIXES) else 'business',
         })
         title = self._global_audit_title(operation, changes)
-        summary = Markup('<p><strong>%s</strong></p><p>%s — %s (#%s)</p>') % (
-            title, self._description, record_name, record_id)
         # Only unrestricted scalar values are published to business followers.
         lines = []
         for name, change in changes.items():
@@ -86,7 +86,8 @@ class Base(models.AbstractModel):
                     and not self.env.context.get('mail_notrack')):
                 continue
             label = field.string or name
-            if self._name == 'ir.ui.menu' and name in ('name', 'sequence', 'parent_id'):
+            if ((self._name == 'ir.ui.menu' and name in ('name', 'sequence', 'parent_id'))
+                    or (self._name == 'ir.model.fields' and name in ('field_description', 'name'))):
                 lines.append(self._global_audit_line(label, change))
             elif not self._name.startswith(TECHNICAL_PREFIXES) and not field.groups and field.type in (
                 'boolean', 'selection', 'integer', 'float', 'date', 'datetime'
@@ -94,7 +95,18 @@ class Base(models.AbstractModel):
                 lines.append(self._global_audit_line(label, change))
             else:
                 lines.append(Markup('<li>%s: changed (values withheld)</li>') % label)
-        body = summary + Markup('<ul>') + Markup('').join(lines) + Markup('</ul>')
+        # Compact internal note; never expose raw view architecture.
+        if self._name == 'ir.ui.view':
+            lines = [Markup('<p><strong>%s:</strong> %s</p>') % (heading, detail)
+                     for heading, detail in (view_notes or [])]
+            if not lines:
+                lines = [Markup('<p><strong>%s:</strong> %s</p>') % (title, record_name)]
+            body = Markup('').join(lines)
+        else:
+            body = Markup('<p><strong>%s</strong>%s</p>') % (
+                title, (' — ' + record_name) if self._name.startswith(TECHNICAL_PREFIXES) else '')
+            if lines:
+                body += Markup('<ul>') + Markup('').join(lines) + Markup('</ul>')
         target = self if operation != 'unlink' and self._global_audit_has_chatter() else None
         if self._name in ('ir.ui.menu', 'ir.ui.view', 'ir.model.fields'):
             target = self._global_audit_studio_target(actor)
@@ -166,6 +178,14 @@ class Base(models.AbstractModel):
         return Markup('<li>%s: %s</li>') % (
             label, display(change.get('new', change.get('old', _('Changed')))))
 
+    def _global_audit_view_notes(self, previous):
+        if self._name != 'ir.ui.view':
+            return None
+        model = self.model
+        labels = ({name: field.string for name, field in self.env[model]._fields.items()}
+                  if model and model in self.env.registry.models else {})
+        return semantic_changes(previous, self.arch_db, labels)
+
     @api.model_create_multi
     def create(self, vals_list):
         enabled = self._global_audit_enabled()
@@ -176,7 +196,8 @@ class Base(models.AbstractModel):
                 snapshot = record._global_audit_snapshot(vals)
                 record._global_audit_emit('create', {
                     name: {'new': value} for name, value in snapshot.items()
-                }, record.id, str(snapshot.get('name') or '%s #%s' % (record._name, record.id)), actor)
+                }, record.id, str(snapshot.get('name') or '%s #%s' % (record._name, record.id)), actor,
+                    view_notes=record._global_audit_view_notes(''))
         return records
 
     def write(self, vals):
@@ -184,6 +205,8 @@ class Base(models.AbstractModel):
             return super().write(vals)
         actor = self.env.user
         before = {record.id: record._global_audit_snapshot(vals) for record in self}
+        previous_views = ({r.id: r.arch_db for r in self}
+                          if self._name == 'ir.ui.view' else {})
         result = super().write(vals)
         for record in self.exists():
             old = before[record.id]
@@ -195,11 +218,18 @@ class Base(models.AbstractModel):
                     self._name == 'ir.config_parameter' and name == 'value'
                 ) or any(p in name.lower() for p in SECRET_PARTS):
                     changes[name] = {'note': 'Write requested; values withheld'}
+            if self._name == 'ir.ui.view':
+                if previous_views.get(record.id) == record.arch_db:
+                    for key in ('arch', 'arch_db', 'arch_prev', 'arch_blob'):
+                        changes.pop(key, None)
+                else:
+                    changes['arch_db'] = {'note': 'View architecture changed'}
             operation = 'write'
             if 'active' in changes and changes['active'].get('old') != changes['active'].get('new'):
                 operation = 'unarchive' if new['active'] else 'archive'
             record._global_audit_emit(operation, changes, record.id,
-                                      str(record.display_name or '%s #%s' % (record._name, record.id)), actor)
+                                      str(record.display_name or '%s #%s' % (record._name, record.id)), actor,
+                                      view_notes=record._global_audit_view_notes(previous_views.get(record.id)))
         return result
 
     def unlink(self):

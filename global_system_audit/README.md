@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Odoo | 19 |
-| Version | 19.0.2.0.0 |
+| Version | 19.0.3.0.0 |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-11-30 |
 | Verification | Static checks only; Enterprise Studio runtime not verified |
@@ -12,7 +12,7 @@
 Replace the existing addon directory, restart Odoo, and upgrade `global_system_audit` (`-u global_system_audit -d DATABASE`). The upgrade migration removes the old audit menus. Existing hidden audit records remain. No new app or dashboard is exposed.
 
 ## Behavior
-The base ORM hooks capture eligible create/write/unlink calls into a restricted internal audit model. Existing business records with mail.thread receive readable operation and field labels. Unrestricted scalar changes show values; other values are withheld to avoid leaking confidential data. Native tracked fields are skipped in the custom update summary when native tracking is enabled. Archive/unarchive has a dedicated heading. Technical menu, view and field changes attempt to route to the current Studio form's chatter using the HTTP Referer path `/odoo/action-ID/RECORD-ID/studio`, resolving the action model and checking administrator and record access. Menu name, sequence and parent label are displayed. Sequence is not a visual ordinal. View XML changes are labeled generically; individual hide/required/move operations are not inferred. Other technical changes remain in the restricted internal log only. No active form, missing referrer, insufficient rights, no chatter or deleted record means no visible source chatter. Historical internal logs are retained; they are not replayed. No direct SQL or server file tracking. The source chatter is not a tamper-proof audit trail.
+The base ORM hooks capture eligible create/write/unlink calls into a restricted internal audit model. Existing business records with mail.thread receive readable operation and field labels. Unrestricted scalar changes show values; other values are withheld to avoid leaking confidential data. Native tracked fields are skipped in the custom update summary when native tracking is enabled. Archive/unarchive has a dedicated heading. Technical menu, view and field changes attempt to route to the current Studio form's chatter using the HTTP Referer path `/odoo/action-ID/RECORD-ID/studio`, resolving the action model and checking administrator and record access. Menu name, sequence and parent label are displayed. Sequence is not a visual ordinal. View notes compare supported named XML targets and attribute instructions (string, invisible, required, readonly). Unsupported edits use a short generic View Updated note. Field defaults come from model metadata, not the fully combined inherited view; previous effective labels can differ. Repeated field occurrences and complex XPath selectors are not reliably resolved. Field movement/add/remove is not classified reliably. Raw XML is not published. Other technical changes remain in the restricted internal log only. No active form, missing referrer, insufficient rights, no chatter or deleted record means no visible source chatter. Historical internal logs are retained; they are not replayed. No direct SQL or server file tracking. The source chatter is not a tamper-proof audit trail.
 
 ## Technical files
 - `models/base.py`: capture, classification, routing and escaped HTML messages.

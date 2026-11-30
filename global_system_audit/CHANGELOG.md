@@ -1,3 +1,9 @@
+# 19.0.3.0.0 — 2026-11-30
+
+- [Changed] Compact chatter notes; semantic comparison of supported Studio view attributes.
+- [Fixed] Suppress raw architecture field labels in chatter.
+- Static checks only; Studio runtime not verified.
+
 # Changelog
 
 ## [19.0.2.0.0] - 2026-11-30
