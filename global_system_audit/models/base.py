@@ -1,5 +1,9 @@
 import json
 import logging
+import re
+from urllib.parse import urlsplit
+
+from odoo.http import request
 
 from markupsafe import Markup
 from odoo import api, fields, models, _
@@ -45,6 +49,8 @@ class Base(models.AbstractModel):
                 value = self[name]
                 if field.type in ('one2many', 'many2many', 'many2one'):
                     value = sorted(value.ids) if field.type != 'many2one' else (value.id or False)
+                    if self._name == 'ir.ui.menu' and name == 'parent_id':
+                        value = self[name].display_name or False
                 result[name] = value
             except Exception:
                 # Restricted/unavailable fields are not read with elevated privileges.
@@ -65,24 +71,100 @@ class Base(models.AbstractModel):
             'actor_name': actor.name, 'operation': operation, 'details': details,
             'category': 'technical' if self._name.startswith(TECHNICAL_PREFIXES) else 'business',
         })
-        summary = Markup('<p><b>%s</b> — %s (#%s)</p><p>User: %s</p>') % (
-            operation.title(), self._name, record_id, actor.name)
-        # Audit chatter contains details; source chatter contains only a generic event.
-        # This avoids exposing group-restricted field values to record followers.
-        try:
-            with self.env.cr.savepoint():
-                log._message_log(body=summary + Markup('<pre>%s</pre>') % details,
-                                 author_id=actor.partner_id.id)
-        except Exception:
-            _logger.warning('Audit chatter failed for log %s', log.id, exc_info=True)
-        if operation != 'unlink' and 'message_ids' in self._fields and hasattr(self, '_message_log'):
+        title = self._global_audit_title(operation, changes)
+        summary = Markup('<p><strong>%s</strong></p><p>%s — %s (#%s)</p>') % (
+            title, self._description, record_name, record_id)
+        # Only unrestricted scalar values are published to business followers.
+        lines = []
+        for name, change in changes.items():
+            field = self._fields.get(name)
+            if not field:
+                continue
+            if (not self._name.startswith(TECHNICAL_PREFIXES) and operation == 'write'
+                    and getattr(field, 'tracking', False) and self._global_audit_has_chatter()
+                    and not self.env.context.get('tracking_disable')
+                    and not self.env.context.get('mail_notrack')):
+                continue
+            label = field.string or name
+            if self._name == 'ir.ui.menu' and name in ('name', 'sequence', 'parent_id'):
+                lines.append(self._global_audit_line(label, change))
+            elif not self._name.startswith(TECHNICAL_PREFIXES) and not field.groups and field.type in (
+                'boolean', 'selection', 'integer', 'float', 'date', 'datetime'
+            ) and not any(p in name.lower() for p in SECRET_PARTS):
+                lines.append(self._global_audit_line(label, change))
+            else:
+                lines.append(Markup('<li>%s: changed (values withheld)</li>') % label)
+        body = summary + Markup('<ul>') + Markup('').join(lines) + Markup('</ul>')
+        target = self if operation != 'unlink' and self._global_audit_has_chatter() else None
+        if self._name in ('ir.ui.menu', 'ir.ui.view', 'ir.model.fields'):
+            target = self._global_audit_studio_target(actor)
+        elif self._name.startswith(TECHNICAL_PREFIXES):
+            target = None
+        if target and (lines or operation != 'write'):
             try:
                 with self.env.cr.savepoint():
-                    self.with_context(_global_audit_internal=True)._message_log(
-                        body=summary, author_id=actor.partner_id.id)
+                    target.with_user(actor).with_context(_global_audit_internal=True)._message_log(
+                        body=body, author_id=actor.partner_id.id)
             except Exception:
                 _logger.warning('Source chatter failed for %s:%s', self._name, record_id,
                                 exc_info=True)
+
+    def _global_audit_has_chatter(self):
+        return len(self) == 1 and 'message_ids' in self._fields and hasattr(self, '_message_log')
+
+    def _global_audit_studio_target(self, actor):
+        # Same-request browser referrer only; never guess a record from another tab.
+        # A model/action match and actor access are mandatory.
+        if not request or not actor.has_group('base.group_system'):
+            return None
+        path = urlsplit(request.httprequest.headers.get('Referer', '')).path
+        match = re.search(r'/action-(\d+)/(\d+)/studio(?:/|$)', path)
+        if not match:
+            return None
+        action = self.env['ir.actions.act_window'].with_user(actor).browse(int(match[1])).exists()
+        if not action or action.res_model not in self.env.registry.models:
+            return None
+        target = self.env[action.res_model].with_user(actor).browse(int(match[2])).exists()
+        if not target or not target._global_audit_has_chatter():
+            return None
+        try:
+            target.check_access('read')
+            target.check_access('write')
+        except Exception:
+            return None
+        return target
+
+    def _global_audit_title(self, operation, changes):
+        if self._name == 'ir.ui.menu':
+            if operation == 'create':
+                return _('New Menu Created')
+            if operation == 'unlink':
+                return _('Menu Removed')
+            if 'parent_id' in changes or 'sequence' in changes:
+                return _('Menu Position Changed')
+            if 'name' in changes:
+                return _('Menu Label Changed')
+        if self._name == 'ir.model.fields':
+            if operation == 'create':
+                return _('New Field Created')
+            if operation == 'unlink':
+                return _('Field Deleted')
+            if 'field_description' in changes:
+                return _('Field Label Changed')
+        if self._name == 'ir.ui.view':
+            return _('View Updated') if operation == 'write' else _('View Changed')
+        return {'create': _('Record Created'), 'write': _('Record Updated'),
+                'unlink': _('Record Deleted'), 'archive': _('Record Archived'),
+                'unarchive': _('Record Unarchived')}[operation]
+
+    def _global_audit_line(self, label, change):
+        def display(value):
+            return _('Yes') if value is True else _('No') if value is False else str(value)
+        if 'old' in change and 'new' in change:
+            return Markup('<li>%s: %s → %s</li>') % (
+                label, display(change['old']), display(change['new']))
+        return Markup('<li>%s: %s</li>') % (
+            label, display(change.get('new', change.get('old', _('Changed')))))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -117,7 +199,7 @@ class Base(models.AbstractModel):
             if 'active' in changes and changes['active'].get('old') != changes['active'].get('new'):
                 operation = 'unarchive' if new['active'] else 'archive'
             record._global_audit_emit(operation, changes, record.id,
-                                      str(new.get('name') or old.get('name') or '%s #%s' % (record._name, record.id)), actor)
+                                      str(record.display_name or '%s #%s' % (record._name, record.id)), actor)
         return result
 
     def unlink(self):

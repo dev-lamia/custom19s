@@ -1,34 +1,32 @@
 # Global System Audit & Chatter Tracking
 
-| Information | Value |
+| Item | Value |
 |---|---|
-| Technical name | global_system_audit |
-| Odoo version | 19.0 (target) |
-| Module version | 19.0.1.0.0 |
+| Odoo | 19 |
+| Version | 19.0.2.0.0 |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-11-30 |
-| Status | Initial implementation; runtime not verified |
+| Verification | Static checks only; Enterprise Studio runtime not verified |
 
-## Installation
-Copy the module directory into a custom addons path, restart Odoo, update Apps List and install. Use a staging database first. Assign the System Audit Reader group to trusted audit administrators only, then open System Audit > All Changes. Audit readers can see records across companies; do not grant this group to ordinary users.
+## Install / upgrade
+Replace the existing addon directory, restart Odoo, and upgrade `global_system_audit` (`-u global_system_audit -d DATABASE`). The upgrade migration removes the old audit menus. Existing hidden audit records remain. No new app or dashboard is exposed.
 
-## Features
-Global base ORM inheritance observes eligible create, write and unlink calls. Explicitly supplied stored fields are captured as JSON old/new values, including relation IDs. Archive/unarchive is identified from active changes. Menu names, sequence and parent IDs are captured when written through the ORM. Studio field definitions and view updates are captured through their technical models; XML/code and configuration values are withheld for safety. The audit record has its own chatter with captured details and actor. Source records supporting mail.thread receive a generic audit note when permitted; native tracking remains enabled. Deleted records retain central history. Search filters cover technical/business changes, menus, fields, views, archive and deletion.
+## Behavior
+The base ORM hooks capture eligible create/write/unlink calls into a restricted internal audit model. Existing business records with mail.thread receive readable operation and field labels. Unrestricted scalar changes show values; other values are withheld to avoid leaking confidential data. Native tracked fields are skipped in the custom update summary when native tracking is enabled. Archive/unarchive has a dedicated heading. Technical menu, view and field changes attempt to route to the current Studio form's chatter using the HTTP Referer path `/odoo/action-ID/RECORD-ID/studio`, resolving the action model and checking administrator and record access. Menu name, sequence and parent label are displayed. Sequence is not a visual ordinal. View XML changes are labeled generically; individual hide/required/move operations are not inferred. Other technical changes remain in the restricted internal log only. No active form, missing referrer, insufficient rights, no chatter or deleted record means no visible source chatter. Historical internal logs are retained; they are not replayed. No direct SQL or server file tracking. The source chatter is not a tamper-proof audit trail.
 
-## Architecture
-`models/base.py` extends base CRUD and snapshots fields without sudo. `models/audit_log.py` stores audit events; audit creation uses sudo internally. `security/` restricts audit record reading to a dedicated group and denies normal CRUD modification. `views/audit_views.xml` provides list, form and search views. Chatter posting is best effort using savepoints; central log insertion failure rolls back the business transaction. Audit records, internal mail, bus, attachment, authentication and logging models, transient models, non-auto models and installation/registry initialization are excluded. No external dependencies beyond base/mail.
-
-## Limitations and security
-Not a tamper-proof compliance system. Database administrators, privileged code, context bypass, direct SQL, filesystem changes and operations bypassing base CRUD are outside guaranteed coverage. Stored computed changes not present in write values, cascades, translations, defaults and Studio-specific behavior are not exhaustively captured. Relation IDs are not display names. View architecture and sensitive named fields are withheld; arbitrary personal or confidential data may still be captured in other fields. Restrict audit access and review privacy obligations. Actor is the ORM execution user, not necessarily the original human behind an automated action. Source chatter may show both native tracking and an audit summary. No automatic retention, configuration screen, or chatter injection into technical forms is implemented. High volume operations can incur significant overhead. Audit is not retroactive. Test backups, upgrades, uninstall and bulk imports before production.
+## Technical files
+- `models/base.py`: capture, classification, routing and escaped HTML messages.
+- `models/audit_log.py`: restricted internal history.
+- `migrations/19.0.2.0.0/pre-migrate.py`: remove previous menu entries.
+- `security/`: prior read-only audit group retained for internal records.
 
 ## Proposed QA
-- Rename a menu; inspect old/new name and actor.
-- Move a menu; inspect parent_id and sequence.
-- Create a Studio field, change its label and edit a view; inspect technical events.
-- Archive/unarchive a contact; inspect audit and source chatter.
-- Delete a record; confirm central history remains.
-- Test relation updates, bulk imports, rollback, multi-company access and restricted user access.
-- Verify secrets and XML bodies are withheld and audit recursion does not occur.
-- Verify installation and upgrade on a clean Odoo 19 database with Enterprise Studio.
+1. Upgrade existing database; verify System Audit menus are absent.
+2. Open an existing product as Settings administrator, enter Studio, swap menus, Confirm, exit Studio and reload product. Expect Menu Position Changed if the save request has the supported referrer and uses ORM write.
+3. Rename a menu; expect Menu Label Changed with old/new names.
+4. Archive/unarchive a partner; check its chatter and internal audit entry.
+5. Verify normal tracked field updates are not duplicated; restricted values are not exposed.
+6. Test Studio with no active record, alternate URL, bulk writes and multiple companies; verify no messages are misrouted.
+7. Benchmark imports and verify rollback behavior on a development database.
 
-No runtime tests have been executed.
+Runtime test not performed. Enterprise Studio source and live database were unavailable. Browser referrer routing is best effort, not guaranteed for all Studio routes. Global interception may miss overrides that bypass base ORM hooks.
