@@ -1,3 +1,12 @@
+# 19.0.5.0.0 — 2026-11-30
+
+- [Changed] Rename display name to Chatter Log; retain technical addon identity for upgrades.
+- [Fixed] Render supported relation names, selection labels and readable business values in notes.
+- [Security] Exclude sensitive, group-restricted and selected internal fields from new audit snapshots and notes.
+- [Fixed] Suppress custom token-only and unchanged business writes.
+- [Test] Add proposed Odoo regression tests for relation names, no-op updates and sensitive field filtering.
+- [Docs] Document value formatting, security tradeoffs and remaining limitations. Runtime verification pending.
+
 # 19.0.4.0.0 — 2026-11-30
 
 - [Fixed] Compare effective QWeb templates for readable text and label changes.

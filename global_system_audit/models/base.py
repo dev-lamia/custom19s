@@ -7,6 +7,7 @@ from odoo.http import request
 
 from markupsafe import Markup
 from odoo import api, fields, models, _
+from odoo.tools import html2plaintext
 
 from .view_diff import semantic_changes
 from .report_diff import report_changes
@@ -18,7 +19,14 @@ _logger = logging.getLogger(__name__)
 EXCLUDED_PREFIXES = ('global.audit.', 'mail.', 'bus.', 'ir.attachment',
                      'ir.logging', 'ir.sessions', 'res.users.apikeys', 'auth.')
 SECRET_PARTS = ('password', 'passwd', 'secret', 'token', 'api_key', 'apikey',
-                'credential', 'private_key', 'access_key', 'authorization', 'otp')
+                'credential', 'private_key', 'access_key', 'authorization', 'otp',
+                'session_id', 'csrf', 'signature', 'pin_code')
+INTERNAL_FIELDS = {'id', 'create_uid', 'create_date', 'write_uid', 'write_date',
+                   '__last_update', 'message_main_attachment_id', 'message_follower_ids',
+                   'message_ids', 'website_message_ids', 'activity_ids', 'access_url',
+                   'access_warning', 'arch_blob', 'arch_prev'}
+VISIBLE_TYPES = {'char', 'text', 'html', 'boolean', 'selection', 'integer', 'float',
+                 'monetary', 'date', 'datetime', 'many2one', 'many2many', 'one2many', 'binary'}
 TECHNICAL_PREFIXES = ('ir.', 'base.automation', 'res.users', 'res.groups',
                       'res.config', 'res.company', 'studio.')
 
@@ -34,30 +42,41 @@ class Base(models.AbstractModel):
                 and not self._name.startswith(EXCLUDED_PREFIXES)
                 and 'global.audit.log' in self.env.registry.models)
 
+    def _global_audit_skip_field(self, name, field):
+        return (not field or not field.store or bool(field.groups)
+                or name in INTERNAL_FIELDS
+                or name.startswith(('message_', 'activity_'))
+                or any(part in name.lower() for part in SECRET_PARTS)
+                or (self._name == 'ir.config_parameter' and name == 'value')
+                or name in ('code', 'arch', 'arch_db', 'body_html'))
+
     def _global_audit_snapshot(self, names):
         result = {}
         for name in names:
             field = self._fields.get(name)
-            if not field or not field.store or name in (
-                'id', 'create_uid', 'create_date', 'write_uid', 'write_date'
-            ):
-                continue
-            if field.type == 'binary' or any(p in name.lower() for p in SECRET_PARTS):
-                continue
-            # Configuration values and executable code may contain arbitrary secrets.
-            if self._name == 'ir.config_parameter' and name == 'value':
-                continue
-            if name in ('code', 'arch', 'arch_db', 'arch_prev', 'arch_blob', 'body_html'):
+            if self._global_audit_skip_field(name, field):
                 continue
             try:
-                value = self[name]
+                source = self.with_user(self.env.uid).sudo(False)
+                source.check_access('read')
+                value = source[name]
                 if field.type in ('one2many', 'many2many', 'many2one'):
-                    value = sorted(value.ids) if field.type != 'many2one' else (value.id or False)
-                    if self._name == 'ir.ui.menu' and name == 'parent_id':
-                        value = self[name].display_name or False
+                    # Do not resolve related names using elevated permissions.
+                    related = value.with_user(self.env.uid).sudo(False).with_context(active_test=False)
+                    if related:
+                        related.check_access('read')
+                    value = {'relation': [[r.id, str(r.display_name or '')]
+                                          for r in related.sorted('id')]}
+                elif field.type == 'selection':
+                    labels = dict(field._description_selection(self.env))
+                    value = {'selection': value, 'label': labels.get(value, value)}
+                elif field.type == 'html':
+                    value = html2plaintext(value or '')
+                elif field.type == 'binary':
+                    # Never retain raw attachment bytes.
+                    value = {'binary': bool(value)}
                 result[name] = value
             except Exception:
-                # Restricted/unavailable fields are not read with elevated privileges.
                 continue
         return result
 
@@ -76,27 +95,26 @@ class Base(models.AbstractModel):
             'category': 'technical' if self._name.startswith(TECHNICAL_PREFIXES) else 'business',
         })
         title = self._global_audit_title(operation, changes)
-        # Only unrestricted scalar values are published to business followers.
+        # Publish supported, non-group-restricted values in internal notes.
         lines = []
         for name, change in changes.items():
             field = self._fields.get(name)
-            if not field:
+            if self._global_audit_skip_field(name, field):
                 continue
             if (not self._name.startswith(TECHNICAL_PREFIXES) and operation == 'write'
                     and getattr(field, 'tracking', False) and self._global_audit_has_chatter()
+                    and field.type not in ('one2many', 'many2many', 'binary', 'html')
                     and not self.env.context.get('tracking_disable')
                     and not self.env.context.get('mail_notrack')):
                 continue
             label = field.string or name
             if ((self._name == 'ir.ui.menu' and name in ('name', 'sequence', 'parent_id'))
                     or (self._name == 'ir.model.fields' and name in ('field_description', 'name'))):
-                lines.append(self._global_audit_line(label, change))
-            elif not self._name.startswith(TECHNICAL_PREFIXES) and not field.groups and field.type in (
-                'boolean', 'selection', 'integer', 'float', 'date', 'datetime'
-            ) and not any(p in name.lower() for p in SECRET_PARTS):
-                lines.append(self._global_audit_line(label, change))
-            else:
-                lines.append(Markup('<li>%s: changed (values withheld)</li>') % label)
+                lines.append(self._global_audit_line(label, change, name))
+            elif not self._name.startswith(TECHNICAL_PREFIXES) and field.type in VISIBLE_TYPES:
+                lines.append(self._global_audit_line(label, change, name))
+            elif self._name.startswith(TECHNICAL_PREFIXES):
+                lines.append(Markup('<li>%s: changed</li>') % label)
         # Compact internal note; never expose raw view architecture.
         if self._name == 'ir.ui.view':
             lines = [Markup('<p><strong>%s:</strong> %s</p>') % (heading, detail)
@@ -174,9 +192,26 @@ class Base(models.AbstractModel):
                 'unlink': _('Record Deleted'), 'archive': _('Record Archived'),
                 'unarchive': _('Record Unarchived')}[operation]
 
-    def _global_audit_line(self, label, change):
+    def _global_audit_line(self, label, change, field_name=None):
         def display(value):
-            return _('Yes') if value is True else _('No') if value is False else str(value)
+            if isinstance(value, dict):
+                if 'relation' in value:
+                    names = [item[1] or _('Unnamed') for item in value['relation']]
+                    text = ', '.join(names[:12]) or _('None')
+                    if len(names) > 12:
+                        text += _(' (+%s more)') % (len(names) - 12)
+                    return text[:240]
+                if 'selection' in value:
+                    return str(value['label'] or _('None'))
+                if 'binary' in value:
+                    return _('Attached') if value['binary'] else _('None')
+            if value is True:
+                return _('Yes')
+            if value is False or value is None or value == '':
+                field = self._fields.get(field_name)
+                return _('No') if field and field.type == 'boolean' else _('None')
+            text = ' '.join(str(value).split())
+            return text[:237] + '…' if len(text) > 240 else text
         if 'old' in change and 'new' in change:
             return Markup('<li>%s: %s → %s</li>') % (
                 label, display(change['old']), display(change['new']))
@@ -258,10 +293,8 @@ class Base(models.AbstractModel):
             changes = {name: {'old': old[name], 'new': value}
                        for name, value in new.items() if name in old and old[name] != value}
             for name in vals:
-                if name in ('arch', 'arch_db', 'arch_prev', 'code', 'body_html') or (
-                    self._name == 'ir.config_parameter' and name == 'value'
-                ) or any(p in name.lower() for p in SECRET_PARTS):
-                    changes[name] = {'note': 'Write requested; values withheld'}
+                if self._name == 'ir.ui.view' and name in ('arch', 'arch_db'):
+                    changes[name] = {'note': 'View architecture changed'}
             if self._name == 'ir.ui.view':
                 if previous_views.get(record.id) == record.arch_db:
                     for key in ('arch', 'arch_db', 'arch_prev', 'arch_blob'):
@@ -271,6 +304,8 @@ class Base(models.AbstractModel):
             operation = 'write'
             if 'active' in changes and changes['active'].get('old') != changes['active'].get('new'):
                 operation = 'unarchive' if new['active'] else 'archive'
+            if not changes and self._name != 'ir.ui.view':
+                continue
             record._global_audit_emit(operation, changes, record.id,
                                       str(record.display_name or '%s #%s' % (record._name, record.id)), actor,
                                       view_notes=(record._global_audit_report_notes(report_before.get(record.id))

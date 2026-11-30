@@ -1,6 +1,6 @@
 {
-    'name': 'Global System Audit & Chatter Tracking',
-    'version': '19.0.4.0.0',
+    'name': 'Chatter Log',
+    'version': '19.0.5.0.0',
     'author': 'Softeko_Lamia',
     'category': 'Customizations',
     'depends': ['base', 'mail'],
