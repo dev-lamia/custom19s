@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_global_audit_reader,global.audit.log reader,model_global_audit_log,chatter_log.group_audit_reader,1,0,0,0
+access_chatter_log_model_system,chatter.log.model system,model_chatter_log_model,base.group_system,1,1,0,0
+access_chatter_log_model_reader,chatter.log.model reader,model_chatter_log_model,chatter_log.group_audit_reader,1,0,0,0

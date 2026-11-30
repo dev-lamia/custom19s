@@ -15,6 +15,7 @@ import { registry } from "@web/core/registry";
 const STORAGE_KEY = "chatter_log.form_context";
 const HEADER_PATH = "X-Chatter-Form-Path";
 const HEADER_MODEL = "X-Chatter-Form-Model";
+const HEADER_STUDIO = "X-Chatter-Studio";
 
 function isStudio() {
     try {
@@ -83,11 +84,15 @@ function contextHeaders(url, method) {
         if (destination.origin !== browser.location.origin) {
             return null;
         }
+        // Always flag Studio requests, so changes made from a list or kanban
+        // (no saved form) still reach the model's Customization Log.
+        const headers = { [HEADER_STUDIO]: "1" };
         const context = readContext();
-        if (!context) {
-            return null;
+        if (context) {
+            headers[HEADER_PATH] = context.path;
+            headers[HEADER_MODEL] = context.model || "";
         }
-        return { [HEADER_PATH]: context.path, [HEADER_MODEL]: context.model || "" };
+        return headers;
     } catch {
         return null;
     }

@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Odoo | 19 |
-| Version | 19.0.8.0.0 |
+| Version | 19.0.9.0.0 |
 | Technical addon name | `chatter_log` (was `global_system_audit`) |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-11-30 |
@@ -122,3 +122,41 @@ Verified 2026-11-30 on Odoo 19.0 Community (`--test-tags /chatter_log`, 8 tests,
 contact chatter, backend asset bundle build, and a headless Chrome test confirming the
 form context survives a Studio URL and is cleared outside Studio. Enterprise Studio itself
 was not available; its exact URL and save requests should be confirmed with the test above.
+
+## 19.0.8.1.0 — Cost and internal-user fields
+
+Documentation updated: 2026-11-30. Product Cost now shows in chatter, e.g.
+"Cost: 50 → 75.25". Fields whose only access group is Internal User
+(`base.group_user`) are logged, because chatter internal notes are visible only to
+internal users. Fields limited to other groups (for example manager-only fields) are
+still not published. On the product template form, Cost is written through the
+variant; the note appears on the template chatter that you are looking at (the variant
+record also keeps its own note). Values are numbers without currency symbols.
+
+## 19.0.9.0.0 — Customization Log (per model)
+
+Documentation updated: 2026-11-30.
+
+Every customization is now recorded per model, wherever it was made:
+
+| Where the change was made | Customization Log of the model | Chatter of the form |
+|---|---|---|
+| Studio opened from a saved form | yes | yes (that record) |
+| Studio opened from a list, kanban or home menu | yes | no (no record) |
+| Settings > Technical (views, fields, menus, actions, reports, access rights, record rules, automations, server actions) | yes | no |
+| Business values (Cost, Name, Taxes...) from form, list, mass edit or import | no | yes (each record) |
+
+Open a log: gear menu (⚙) > **Customization Log** on any form, list or kanban view
+(Settings administrators only), or Settings > Technical > **Customization Logs** in
+debug mode. Changes without a model (for example an app root menu) go to the
+**General** log.
+
+What a note shows: who and when (chatter author and date), what changed, e.g.
+"New Field Created — x_customer_code: Field Label: Customer Code, Field Type: Text",
+"View: List view of Contact — Field Added: Customer No.", "Access Rights Created".
+Domains, Python code, contexts and other expressions are never shown.
+
+Limits: only changes through the Odoo ORM are captured (not direct SQL or module
+file edits; module install/upgrade is ignored on purpose). Studio report changes are
+matched to a model by report template name; unmatched ones go to General. The log is
+an internal record, not a tamper-proof audit trail.

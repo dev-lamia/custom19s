@@ -1,2 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_global_audit_reader,global.audit.log reader,model_global_audit_log,global_system_audit.group_audit_reader,1,0,0,0

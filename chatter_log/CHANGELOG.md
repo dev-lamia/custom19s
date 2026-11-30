@@ -1,5 +1,22 @@
 # Changelog
 
+## [19.0.9.0.0] - 2026-11-30
+
+- [Added] Customization Log: one record per model (`chatter.log.model`) whose chatter receives every customization of that model — views, fields, field selections, menus, window actions, reports, server actions, automations, access rights and record rules — whether made from a form, a list or kanban, Studio, or Settings > Technical.
+- [Added] "General" Customization Log for changes with no model (e.g. app root menus, unmatched Studio report templates).
+- [Added] Gear menu item "Customization Log" on form, list and kanban views (Settings administrators only) and Settings > Technical > Customization Logs (debug mode).
+- [Changed] Studio requests always send `X-Chatter-Studio`, so list/kanban Studio changes are recognised. Changes made from a saved form still also go to that form's chatter.
+- [Changed] Customization notes show readable values (names, labels, field types, groups); domains, code, contexts and expressions are never shown. Created customizations list only filled-in values.
+- [Fixed] A single view save no longer creates two notes.
+- [Test] 12/12 tests pass on Odoo 19 Community, including headless Chrome tests for the gear menu and Studio context, and the switch-over from `global_system_audit`.
+
+## [19.0.8.1.0] - 2026-11-30
+
+- [Fixed] Product Cost (`standard_price`) changes now appear in chatter. Fields restricted only to `base.group_user` (all internal users) are no longer skipped, since internal notes are only visible to internal users. Fields restricted to any other group are still skipped.
+- [Fixed] Non-stored fields with an inverse that the user writes directly (e.g. Cost on the product template form) are now logged on the record that was edited.
+- [Changed] Decimal values are shown without trailing zeros (50 instead of 50.0).
+- [Test] Product Cost test added; 9/9 tests pass on Odoo 19 Community with product installed.
+
 ## [19.0.8.0.0] - 2026-11-30
 
 - [Changed] Technical name renamed from `global_system_audit` to `chatter_log`.

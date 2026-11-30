@@ -61,3 +61,17 @@ class TestGlobalAudit(TransactionCase):
         after = before.replace('</data>', "<xpath expr=\"//field[@name='vat']\" position=\"replace\"/></data>")
         self.assertEqual(semantic_changes('', before, {'x_ref': 'Ref'}), [('Field Added', 'Ref')])
         self.assertEqual(semantic_changes(before, after, {'vat': 'Tax ID'}), [('Field Removed', 'Tax ID')])
+
+    def test_product_cost_note(self):
+        """Cost (internal-user group, non-stored on the template) reaches the chatter."""
+        if 'product.template' not in self.env.registry.models:
+            self.skipTest('product is not installed')
+        Template = self.env['product.template']
+        self.assertFalse(Template._global_audit_skip_field(
+            'standard_price', Template._fields['standard_price'], explicit=True))
+        template = Template.create({'name': 'Chatter Log Cost Test'})
+        template.write({'standard_price': 50.0})
+        template.write({'standard_price': 75.25})
+        bodies = ' | '.join(template.message_ids.mapped('body'))
+        self.assertIn('Cost: 0 → 50', bodies)
+        self.assertIn('Cost: 50 → 75.25', bodies)

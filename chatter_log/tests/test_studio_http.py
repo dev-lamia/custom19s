@@ -89,3 +89,77 @@ class TestStudioChatterHttp(HttpCase):
                         login='admin', timeout=120)
         bodies = ' | '.join(partner.message_ids.mapped('body'))
         self.assertIn('Renamed In Studio', bodies)
+
+    def test_list_studio_change_goes_to_model_log(self):
+        """Studio opened from a list: no record, so the note goes to the model log."""
+        partner = self.env['res.partner'].create({'name': 'Untouched Partner'})
+        view = self.env['ir.ui.view'].create({
+            'name': 'Odoo Studio: res.partner.list customization', 'type': 'list',
+            'model': 'res.partner', 'inherit_id': self.env.ref('base.view_partner_tree').id,
+            'mode': 'extension', 'arch': '<data><xpath expr="//field[@name=\'email\']" '
+                                         'position="after"><field name="ref"/></xpath></data>',
+        })
+        self.authenticate('admin', 'admin')
+        arch = ('<data><xpath expr="//field[@name=\'email\']" position="after">'
+                '<field name="ref"/><field name="website"/></xpath></data>')
+        self._rpc('ir.ui.view', 'write', [[view.id], {'arch': arch}], {'X-Chatter-Studio': '1'})
+        log = self.env['chatter.log.model'].search(
+            [('model_id.model', '=', 'res.partner')])
+        self.assertEqual(len(log), 1)
+        bodies = ' | '.join(log.message_ids.mapped('body'))
+        self.assertIn('Field Added', bodies)
+        self.assertIn('List view of Contact', bodies)
+        self.assertFalse(partner.message_ids.filtered(lambda m: 'Field Added' in (m.body or '')))
+
+    def test_technical_changes_go_to_model_log(self):
+        """Settings > Technical style changes (no Studio, no form) are logged per model."""
+        admin = self.env.ref('base.user_admin')
+        env = self.env(user=admin)
+        model = env['ir.model']._get('res.partner')
+        env['ir.model.fields'].create({
+            'name': 'x_chatter_log_test', 'field_description': 'Chatter Log Test',
+            'model_id': model.id, 'ttype': 'char',
+        })
+        env['ir.model.access'].create({
+            'name': 'chatter log test access', 'model_id': model.id,
+            'group_id': self.env.ref('base.group_user').id, 'perm_read': True,
+        })
+        menu = env['ir.ui.menu'].create({'name': 'Chatter Log Root Menu'})
+        menu.write({'name': 'Chatter Log Root Renamed'})
+        partner_log = self.env['chatter.log.model'].search([('model_id', '=', model.id)])
+        bodies = ' | '.join(partner_log.message_ids.mapped('body'))
+        self.assertIn('Chatter Log Test', bodies)
+        self.assertIn('x_chatter_log_test', bodies)
+        self.assertIn('chatter log test access', bodies)
+        general = self.env['chatter.log.model'].search([('model_id', '=', False)])
+        self.assertIn('Chatter Log Root Renamed', ' | '.join(general.message_ids.mapped('body')))
+        action = env['chatter.log.model'].action_open_for_model('res.partner')
+        self.assertEqual(action['res_id'], partner_log.id)
+
+    def test_browser_gear_menu_opens_log(self):
+        self.env['chatter.log.model']._get_for_model('res.partner')
+        code = """
+            (async () => {
+                const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+                const until = async (sel) => {
+                    for (let i = 0; i < 100; i++) {
+                        const el = document.querySelector(sel);
+                        if (el) { return el; }
+                        await wait(100);
+                    }
+                    throw new Error('not found: ' + sel);
+                };
+                try {
+                    (await until('.o_cp_action_menus button, .o_cp_action_menus .dropdown-toggle')).click();
+                    (await until('.o_chatter_log_customization_menu')).click();
+                    await until('.o_form_view .o-mail-Chatter, .o_form_view .o-mail-Form-chatter');
+                    const title = document.querySelector('.o_form_view h1')?.textContent || '';
+                    if (!title.includes('Contact')) { throw new Error('wrong log: ' + title); }
+                    console.log('test successful');
+                } catch (e) {
+                    console.error(String(e));
+                }
+            })();
+        """
+        self.browser_js('/odoo/action-base.action_partner_form', code, ready="!!document.querySelector('.o_list_view, .o_kanban_view')",
+                        login='admin', timeout=120)
