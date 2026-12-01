@@ -1,3 +1,8 @@
+## [19.0.1.0.26] - 2026-12-01
+
+### Fixed
+- The RM quality.check list / kanban / search / form views had the same priority as Odoo's own views and won by name, so **Quality Checks** opened the RM form instead of Odoo's form (and the RM Readings tab never showed). They now have priority 100; Odoo's own views are the default again. RM screens that ask for them explicitly (Pending RM QC lists) still use them.
+
 ## [19.0.1.0.25] - 2026-12-01
 
 ### Changed

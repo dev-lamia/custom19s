@@ -163,6 +163,8 @@
   <record id="view_rm_qc_quality_check_list" model="ir.ui.view">
     <field name="name">quality.check.rm.qc.detailed.list</field>
     <field name="model">quality.check</field>
+    <!-- Never Odoo's default quality.check view: the native views stay default. -->
+    <field name="priority">100</field>
     <field name="arch" type="xml">
       <list string="Quality Inspection" create="true" sample="1">
         <field name="name" readonly="1" string="Inspection"/>
@@ -193,6 +195,8 @@
   <record id="view_rm_qc_quality_check_kanban" model="ir.ui.view">
     <field name="name">quality.check.rm.qc.detailed.kanban</field>
     <field name="model">quality.check</field>
+    <!-- Never Odoo's default quality.check view: the native views stay default. -->
+    <field name="priority">100</field>
     <field name="arch" type="xml">
       <kanban class="o_rm_qc_card" default_group_by="quality_state" group_create="false"
               records_draggable="false" quick_create="false" sample="1">
@@ -222,6 +226,8 @@
   <record id="view_rm_qc_quality_check_search" model="ir.ui.view">
     <field name="name">quality.check.rm.qc.search</field>
     <field name="model">quality.check</field>
+    <!-- Never Odoo's default quality.check view: the native views stay default. -->
+    <field name="priority">100</field>
     <field name="arch" type="xml">
       <search string="Search Quality Inspections">
         <field name="name" string="Inspection"/>
@@ -251,6 +257,8 @@
   <record id="view_rm_qc_quality_check_form" model="ir.ui.view">
     <field name="name">quality.check.rm.qc.detailed.form</field>
     <field name="model">quality.check</field>
+    <!-- Never Odoo's default quality.check view: the native views stay default. -->
+    <field name="priority">100</field>
     <field name="arch" type="xml">
       <form string="Quality Inspection">
         <header>
