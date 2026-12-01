@@ -1,3 +1,10 @@
+## [19.0.1.0.28] - 2026-12-01
+
+### Fixed
+- **QC Inspection no longer creates a second check** when the Control Point already created one for the same lot (the lot typed on the receipt is now matched through the check's move line).
+- A failed RM inspection without its own Control Point takes the Failure Location from Odoo's check for the same lot (or from an active Control Point of the operation covering the product).
+- The RM inspection result (Pass / Fail) is copied to Odoo's own check for the same lot at validation, so the native popup does not ask again.
+
 ## [19.0.1.0.27] - 2026-12-01
 
 ### Changed

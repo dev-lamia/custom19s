@@ -189,11 +189,13 @@ class StockPicking(models.Model):
                     raise UserError(_('Active QC Standard missing for %s.')
                                     % product.display_name)
 
+                self.env.flush_all()  # lots just assigned above must be visible
+                lot_domain = (['|', ('lot_ids', 'in', [lot.id]), ('move_line_id.lot_id', '=', lot.id)]
+                              if lot else [('lot_ids', '=', False)])
                 existing_checks = QualityCheck.search([
                     ('picking_id', '=', picking.id),
                     ('product_id', '=', product.id),
-                    (('lot_ids', 'in', [lot.id]) if lot else ('lot_ids', '=', False)),
-                ], order='id asc')
+                ] + lot_domain, order='id asc')
                 if not existing_checks and lot:
                     # An inspection started before the batch number was known:
                     # attach it to this batch instead of creating a duplicate.
@@ -267,12 +269,59 @@ class StockPicking(models.Model):
     # ------------------------------------------------------------------
     # Validation gate
     # ------------------------------------------------------------------
+    def _rm_qc_native_siblings(self, check):
+        """Odoo's own (Control Point) checks of this receipt for the same
+        product and lot as an RM inspection."""
+        self.ensure_one()
+        lots = check.lot_ids
+        siblings = self.rm_qc_check_ids.filtered(
+            lambda c: c != check and not c.rm_qc_specification_id
+            and c.product_id == check.product_id)
+        if lots:
+            siblings = siblings.filtered(
+                lambda c: (c.lot_ids & lots) or (c.move_line_id.lot_id & lots)
+                or (c.move_line_id.lot_name in lots.mapped('name')))
+        return siblings
+
+    def _rm_qc_failure_point(self, check):
+        """Control Point whose Failure Locations apply to an RM inspection:
+        its own, else the one of Odoo's check for the same lot, else an
+        active Control Point of this operation covering the product."""
+        self.ensure_one()
+        point = check.point_id or self._rm_qc_native_siblings(check).point_id[:1]
+        if point:
+            return point
+        product = check.product_id
+        points = self.env['quality.point'].search([
+            ('picking_type_ids', 'in', self.picking_type_id.ids),
+            ('failure_location_ids', '!=', False),
+        ])
+        return points.filtered(
+            lambda p: (not p.product_ids and not p.product_category_ids)
+            or product in p.product_ids
+            or (p.product_category_ids and product.categ_id.parent_path.startswith(
+                tuple(p.product_category_ids.mapped('parent_path')))))[:1]
+
+    def _rm_qc_sync_native_checks(self, check):
+        """The RM inspection is the decision for its lot: give Odoo's own
+        check for the same lot the same result, so no second popup asks."""
+        self.ensure_one()
+        siblings = self._rm_qc_native_siblings(check).filtered(
+            lambda c: c.quality_state == 'none')
+        if siblings and check.quality_state in ('pass', 'fail'):
+            values = {'quality_state': check.quality_state}
+            if check.quality_state == 'fail' and check.failure_location_id:
+                values['failure_location_id'] = check.failure_location_id.id
+            siblings.sudo().write(values)
+        return True
+
     def _rm_qc_send_failed_to_failure_location(self, check):
         """Send the failed lot of an RM inspection to the Failure Location of
         its Control Point (first one), like Odoo's own Fail popup does.
         Returns False when no Failure Location is configured."""
         self.ensure_one()
-        location = check.failure_location_id or check.point_id.failure_location_ids[:1]
+        location = (check.failure_location_id
+                    or self._rm_qc_failure_point(check).failure_location_ids[:1])
         if not location:
             return False
         lot_names = set(check.lot_ids.mapped('name'))
@@ -346,6 +395,9 @@ class StockPicking(models.Model):
                     elif check.quality_state == 'fail':
                         if not picking._rm_qc_send_failed_to_failure_location(check):
                             blocked.append(label + _(': failed, but its Control Point has no Failure Location'))
+                            continue
+                    if check.quality_state in ('pass', 'fail'):
+                        picking._rm_qc_sync_native_checks(check)
             if blocked:
                 raise UserError(_(
                     'RM QC is not settled, so this receipt cannot be validated:\n%s\n\n'
