@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_condition_operations" name="Condition Control"
+              parent="stock.menu_stock_warehouse_mgmt" sequence="5"/>
+    <menuitem id="menu_condition_decision" name="Condition Decision"
+              parent="menu_condition_operations" action="action_stock_quant_on_hold" sequence="1"/>
+    <menuitem id="menu_condition_to_approve" name="Waiting Approval"
+              parent="menu_condition_operations" action="action_condition_transfers_to_approve" sequence="2"/>
+
+    <menuitem id="menu_condition_config" name="Condition Control"
+              parent="stock.menu_stock_config_settings" groups="stock.group_stock_manager" sequence="3"/>
+    <menuitem id="menu_stock_condition" name="Conditions"
+              parent="menu_condition_config" action="action_stock_condition" sequence="1"/>
+    <menuitem id="menu_stock_condition_rule" name="Condition Rules"
+              parent="menu_condition_config" action="action_stock_condition_rule" sequence="2"/>
+</odoo>

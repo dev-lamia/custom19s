@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_condition_user,stock.condition user,model_stock_condition,stock.group_stock_user,1,0,0,0
+access_stock_condition_manager,stock.condition manager,model_stock_condition,stock.group_stock_manager,1,1,1,1
+access_stock_condition_rule_user,stock.condition.rule user,model_stock_condition_rule,stock.group_stock_user,1,0,0,0
+access_stock_condition_rule_manager,stock.condition.rule manager,model_stock_condition_rule,stock.group_stock_manager,1,1,1,1
+access_stock_condition_decision_user,stock.condition.decision user,model_stock_condition_decision,stock.group_stock_user,1,1,1,1
+access_stock_condition_decision_line_user,stock.condition.decision.line user,model_stock_condition_decision_line,stock.group_stock_user,1,1,1,1

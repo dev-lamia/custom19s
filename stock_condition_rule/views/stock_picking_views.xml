@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_condition" model="ir.ui.view">
+        <field name="name">stock.picking.form.condition</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_condition_request_approval" type="object" string="Request Approval"
+                        class="oe_highlight"
+                        invisible="not condition_approval_required or condition_approval_state not in ('none', 'refused') or state in ('done', 'cancel')"/>
+                <button name="action_condition_approve" type="object" string="Approve" class="oe_highlight"
+                        invisible="condition_approval_state != 'to_approve' or not condition_can_approve or state in ('done', 'cancel')"/>
+                <button name="action_condition_refuse" type="object" string="Refuse"
+                        invisible="condition_approval_state != 'to_approve' or not condition_can_approve or state in ('done', 'cancel')"/>
+            </xpath>
+            <xpath expr="//group/field[@name='picking_type_id']" position="after">
+                <field name="allowed_condition_ids" invisible="1"/>
+                <field name="condition_approval_required" invisible="1"/>
+                <field name="condition_can_approve" invisible="1"/>
+                <field name="condition_id" options="{'no_create': True, 'no_open': True}"
+                       domain="[('id', 'in', allowed_condition_ids)]"
+                       readonly="state in ('done', 'cancel') or condition_approval_state in ('to_approve', 'approved')"/>
+                <field name="condition_rule_id" invisible="not condition_id" readonly="1"/>
+                <field name="condition_approval_state" widget="badge"
+                       invisible="not condition_approval_required"
+                       decoration-warning="condition_approval_state == 'to_approve'"
+                       decoration-success="condition_approval_state == 'approved'"
+                       decoration-danger="condition_approval_state == 'refused'"/>
+                <field name="condition_approved_by_id" invisible="condition_approval_state != 'approved'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_condition" model="ir.ui.view">
+        <field name="name">stock.picking.list.condition</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='location_dest_id']" position="after">
+                <field name="condition_id" optional="show"/>
+                <field name="condition_approval_state" optional="hide" widget="badge"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_search_condition" model="ir.ui.view">
+        <field name="name">stock.picking.search.condition</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="condition_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='origin']" position="after">
+                <filter string="Condition" name="group_condition" domain="[]" context="{'group_by': 'condition_id'}"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <filter string="Waiting Condition Approval" name="condition_to_approve"
+                        domain="[('condition_approval_state', '=', 'to_approve')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_condition_transfers_to_approve" model="ir.actions.act_window">
+        <field name="name">Waiting Approval</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('condition_id', '!=', False)]</field>
+        <field name="context">{'search_default_condition_to_approve': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_condition_decision_form" model="ir.ui.view">
+        <field name="name">stock.condition.decision.form</field>
+        <field name="model">stock.condition.decision</field>
+        <field name="arch" type="xml">
+            <form string="Decision">
+                <group>
+                    <group>
+                        <field name="location_id" force_save="1"/>
+                        <field name="allowed_condition_ids" invisible="1"/>
+                        <field name="company_id" invisible="1" force_save="1"/>
+                        <field name="condition_id" widget="radio" options="{'no_create': True}"/>
+                    </group>
+                    <group invisible="not condition_id">
+                        <field name="location_dest_id"/>
+                        <field name="need_approval" readonly="1"/>
+                        <field name="is_return" invisible="1"/>
+                        <field name="partner_id" invisible="not is_return" required="is_return"/>
+                        <field name="note" placeholder="Why? (shown as source document)"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not need_approval">
+                    This decision needs approval. The transfer will be sent for approval and cannot be validated before.
+                </div>
+                <field name="line_ids">
+                    <list editable="bottom" create="0">
+                        <field name="quant_id" column_invisible="True" force_save="1"/>
+                        <field name="product_id"/>
+                        <field name="lot_id" groups="stock.group_production_lot"/>
+                        <field name="package_id" groups="stock.group_tracking_lot" optional="hide"/>
+                        <field name="available_quantity" string="Available"/>
+                        <field name="quantity"/>
+                        <field name="product_uom_id" groups="uom.group_uom"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Create Transfer" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_condition_decision" model="ir.actions.act_window">
+        <field name="name">Condition Decision</field>
+        <field name="res_model">stock.condition.decision</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="stock.model_stock_quant"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

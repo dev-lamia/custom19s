@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_condition_approver" model="res.groups">
+        <field name="name">Condition Transfer Approver (Top Management)</field>
+        <field name="comment">Can approve condition transfers whose rule needs approval (e.g. Reject to WH-REJ).</field>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
