@@ -28,3 +28,18 @@ class TestQualityMenusSafe(TransactionCase):
         self.assertTrue(menus._rm_qc_place_quality_menus())
         after = (spec.parent_id.id, spec.action.id, check.parent_id.id, check.action.id)
         self.assertEqual(before, after)
+
+    def test_native_quality_menus_stay_visible(self):
+        """Built-in Control Points / Quality Checks menus keep their name and stay visible."""
+        menus = self.env['ir.ui.menu'].with_context(active_test=False)
+        root = menus._rm_qc_quality_root()
+        for kind in ('points', 'checks'):
+            native = menus._rm_qc_find_native(root, kind)
+            if native:
+                native.active = False  # simulate an earlier version hiding it
+        self.assertTrue(menus._rm_qc_place_quality_menus())
+        for kind, model in (('points', 'quality.point'), ('checks', 'quality.check')):
+            native = menus._rm_qc_find_native(root, kind)
+            if native:
+                self.assertTrue(native.active)
+                self.assertEqual(native.action.res_model, model)

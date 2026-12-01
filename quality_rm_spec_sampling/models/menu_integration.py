@@ -1,10 +1,11 @@
 """Non-destructive integration of RM QC menus into native Quality navigation.
 
-The native quality.point and quality.check models and their actions remain
-unchanged. Only native menu visibility is toggled after replacement menus
-are safely attached; prior v14 action rewires are reversed from snapshots.
-The integration is best-effort so an Enterprise menu layout difference cannot
-abort a module upgrade or prevent Odoo from starting.
+The native quality.point and quality.check models, their actions and their
+menus stay exactly as Odoo ships them: since 19.0.1.0.24 the native
+"Control Points" and "Quality Checks" menus are kept visible (and restored if
+an earlier version archived or renamed them). The RM QC menus are only added
+next to them. The integration is best-effort so an Enterprise menu layout
+difference cannot abort a module upgrade or prevent Odoo from starting.
 """
 
 import json
@@ -143,14 +144,14 @@ class IrUiMenu(models.Model):
             if not move(*item):
                 return False
 
-        # Snapshot restoration and hiding are best effort independently:
-        # a native version difference cannot break placement of custom menus.
-        for kind in ('points', 'checks'):
-            try:
-                with self.env.cr.savepoint():
-                    self._rm_qc_restore_and_hide_native(quality_root, kind)
-            except Exception:
-                _logger.exception('RM QC: unable to hide native %s menu; leaving it visible', kind)
+        # Keep the built-in Quality menus (Control Points, Quality Checks)
+        # visible with their original names and actions. Earlier versions
+        # archived them; undo that here. Best effort, never blocks placement.
+        try:
+            with self.env.cr.savepoint():
+                self._rm_qc_show_native_menus(quality_root)
+        except Exception:
+            _logger.exception('RM QC: unable to restore native Quality menus')
 
         # Only now hide the old root; never hide it when menu placement failed.
         for short_id in ('menu_rm_qc_root', 'menu_rm_qc_master', 'menu_rm_qc_pr'):
@@ -160,55 +161,26 @@ class IrUiMenu(models.Model):
         return True
 
     @api.model
-    def _rm_qc_restore_and_hide_native(self, root, kind):
-        params = self.env['ir.config_parameter'].sudo()
-        key = _SNAPSHOT_KEYS[kind]
-        raw = params.get_param(key)
-        snapshot = None
-        if raw:
-            try:
-                candidate = json.loads(raw)
-                if isinstance(candidate, dict):
-                    snapshot = candidate
-            except (ValueError, TypeError):
-                _logger.warning('RM QC: invalid native %s menu snapshot; do not change this menu', kind)
-                return False
-        native = self._rm_qc_find_native(root, kind, snapshot)
-        if not native:
-            _logger.info('RM QC: native %s menu not located; leaving all native menus untouched', kind)
-            return False
-        native = native.sudo().with_context(active_test=False, lang='en_US')
-        if snapshot is None:
-            action = native.action
-            snapshot = {
-                'id': native.id,
-                'name': native.name,
-                'action': '%s,%s' % (action._name, action.id) if action else False,
-                'active': native.active,
-            }
-            params.set_param(key, json.dumps(snapshot))
-        elif int(snapshot.get('id', 0)) != native.id:
-            _logger.warning('RM QC: mismatched %s snapshot; native menu remains unchanged', kind)
-            return False
-
-        custom_action_id = (
-            'action_rm_qc_spec' if kind == 'points' else 'action_rm_qc_detailed_check'
-        )
-        custom_action = self.env.ref(
-            'quality_rm_spec_sampling.%s' % custom_action_id,
-            raise_if_not_found=False,
-        )
-        updates = {}
-        if custom_action and native.action == custom_action:
-            if 'action' in snapshot:
-                updates['action'] = snapshot.get('action') or False
-            if snapshot.get('name'):
-                updates['name'] = snapshot['name']
-        if native.active:
-            updates['active'] = False
-        if updates:
-            native.write(updates)
+    def _rm_qc_show_native_menus(self, root):
+        """Make sure the native Control Points / Quality Checks menus are
+        visible with their original name and action."""
+        # 1. Undo what earlier versions did, from their saved snapshots.
+        self._rm_qc_restore_quality_menus()
+        # 2. Native menus without a snapshot: just make them visible again.
+        for kind in ('points', 'checks'):
+            native = self._rm_qc_find_native(root, kind)
+            if native and not native.active:
+                native.sudo().write({'active': True})
         return True
+
+    @api.model
+    def _rm_qc_restore_and_hide_native(self, root, kind):
+        """Deprecated since 19.0.1.0.24: native menus are no longer hidden.
+        Kept only so external calls do not break; it now just shows them."""
+        native = self._rm_qc_find_native(root, kind)
+        if native and not native.active:
+            native.sudo().write({'active': True})
+        return bool(native)
 
     @api.model
     def _rm_qc_restore_quality_menus(self):
