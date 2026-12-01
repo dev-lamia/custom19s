@@ -1,8 +1,8 @@
-from odoo import api, models, fields, _
+from odoo import Command, api, models, fields, _
 from odoo.exceptions import UserError
 
 # System parameter: set to 0 to allow validating receipts whose RM QC is not
-# finished yet. Failed RM QC always blocks validation.
+# finished yet. A failed lot goes to the Control Point's Failure Location.
 REQUIRE_QC_PARAM = 'quality_rm_spec_sampling.validate_requires_qc_pass'
 
 
@@ -267,6 +267,61 @@ class StockPicking(models.Model):
     # ------------------------------------------------------------------
     # Validation gate
     # ------------------------------------------------------------------
+    def _rm_qc_send_failed_to_failure_location(self, check):
+        """Send the failed lot of an RM inspection to the Failure Location of
+        its Control Point (first one), like Odoo's own Fail popup does.
+        Returns False when no Failure Location is configured."""
+        self.ensure_one()
+        location = check.failure_location_id or check.point_id.failure_location_ids[:1]
+        if not location:
+            return False
+        lot_names = set(check.lot_ids.mapped('name'))
+        lines = self.move_line_ids.filtered(
+            lambda ml: ml.product_id == check.product_id and ml.quantity > 0
+            and (not lot_names or (ml.lot_id.name or ml.lot_name) in lot_names))
+        if not lines and check.move_line_id and check.move_line_id.picking_id == self:
+            lines = check.move_line_id
+        if not lines:
+            return False
+        to_move = lines.filtered(lambda ml: ml.location_dest_id != location)
+        if to_move:
+            self._rm_qc_move_lines_to_location(to_move, location)
+            self.message_post(body=_(
+                'RM QC failed for %(product)s (%(lots)s): %(qty)s sent to %(location)s.',
+                product=check.product_id.display_name,
+                lots=', '.join(sorted(lot_names)) or _('no batch'),
+                qty=sum(to_move.mapped('quantity')),
+                location=location.display_name))
+        if check.failure_location_id != location:
+            check.sudo().failure_location_id = location
+        return True
+
+    def _rm_qc_move_lines_to_location(self, lines, location):
+        """Send these receipt lines to ``location`` the way Odoo's quality
+        failure does: when only part of a move fails, the failed quantity is
+        split into its own move, so the next step (e.g. Storage) only gets
+        the good quantity."""
+        for move, move_lines in lines.grouped('move_id').items():
+            qty = sum(ml.product_uom_id._compute_quantity(ml.quantity, move.product_uom)
+                      for ml in move_lines)
+            if move.product_uom.compare(qty, move.quantity) >= 0:
+                move.write({'location_dest_id': location.id, 'location_final_id': False})
+                move_lines.write({'location_dest_id': location.id})
+                continue
+            new_move = move.copy({
+                'picking_id': move.picking_id.id,
+                'product_uom_qty': qty,
+                'location_dest_id': location.id,
+                'location_final_id': False,
+                'move_orig_ids': [Command.set(move.move_orig_ids.ids)],
+                'move_dest_ids': False,
+                'state': move.state,
+                'picked': move.picked,
+            })
+            move.with_context(do_not_unreserve=True).product_uom_qty = move.product_uom_qty - qty
+            move_lines.write({'move_id': new_move.id, 'location_dest_id': location.id})
+        return True
+
     def _rm_qc_requires_finished_qc(self):
         value = self.env['ir.config_parameter'].sudo().get_param(REQUIRE_QC_PARAM, '1')
         return str(value).strip().lower() not in ('0', 'false', 'no', 'off')
@@ -277,20 +332,25 @@ class StockPicking(models.Model):
         receipts = self.filtered(
             lambda p: p.picking_type_id.code == 'incoming' and p._rm_qc_expected_rows())
         if receipts:
-            # 1) Failed QC (or an out-of-spec reading) always blocks.
+            # 1) Failed lots go to the Control Point's Failure Location
+            #    (e.g. WH/Quarantine), exactly like Odoo's own Fail popup.
+            #    Only an out-of-spec reading that was not judged yet, or a
+            #    failed lot with no Failure Location configured, blocks.
             blocked = []
             for picking in receipts:
                 for check in picking._rm_qc_relevant_checks():
-                    if check.quality_state == 'fail' or (
-                            check.quality_state == 'none' and check.rm_qc_failed_count):
-                        lots = ', '.join(check.lot_ids.mapped('name')) or _('no batch')
-                        blocked.append('%s - %s (%s)' % (
-                            picking.name, check.product_id.display_name, lots))
+                    lots = ', '.join(check.lot_ids.mapped('name')) or _('no batch')
+                    label = '%s - %s (%s)' % (picking.name, check.product_id.display_name, lots)
+                    if check.quality_state == 'none' and check.rm_qc_failed_count:
+                        blocked.append(label + _(': out-of-spec reading, click Pass or Fail'))
+                    elif check.quality_state == 'fail':
+                        if not picking._rm_qc_send_failed_to_failure_location(check):
+                            blocked.append(label + _(': failed, but its Control Point has no Failure Location'))
             if blocked:
                 raise UserError(_(
-                    'RM QC failed, so this receipt cannot be validated:\n%s\n\n'
-                    'Remove (or return) the failed batch quantity from the receipt, '
-                    'or re-inspect, before validating the rest.'
+                    'RM QC is not settled, so this receipt cannot be validated:\n%s\n\n'
+                    'Judge the inspection (Pass / Fail), or set a Failure Location '
+                    '(e.g. WH/Quarantine) on the Control Point.'
                 ) % '\n'.join(blocked))
 
             # 2) Inspection must be finished before stock is received.
@@ -299,7 +359,7 @@ class StockPicking(models.Model):
                 unfinished = self.env['quality.check']
                 for picking in receipts:
                     unfinished |= picking._rm_qc_relevant_checks().filtered(
-                        lambda c: c.quality_state != 'pass')
+                        lambda c: c.quality_state not in ('pass', 'fail'))
                 if unfinished:
                     next_action = receipts._rm_qc_checks_action(_('Complete RM QC first'))
                     return {

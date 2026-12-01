@@ -304,7 +304,7 @@
           <div class="alert alert-danger py-2" role="alert"
                invisible="rm_qc_failed_count == 0 or quality_state in ('pass', 'fail')">
             <field name="rm_qc_failed_count" class="oe_inline fw-bold"/>
-            reading(s) are outside the allowed range. Re-check, or click <b>Fail</b>. A failed inspection blocks receipt validation.
+            reading(s) are outside the allowed range. Re-check, or click <b>Fail</b>. A failed lot goes to the Control Point's Failure Location (e.g. WH/Quarantine) when the receipt is validated.
           </div>
 
           <div class="o_rm_qc_help" invisible="quality_state in ('pass', 'fail')">

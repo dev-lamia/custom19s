@@ -1,3 +1,10 @@
+## [19.0.1.0.27] - 2026-12-01
+
+### Changed
+- **A failed RM inspection no longer blocks the receipt.** On *Validate*, the failed lot is sent to the **Failure Location** of the inspection's Control Point (e.g. WH/Quarantine), the same as Odoo's own Fail popup; the rest of the receipt follows the normal route. The receipt chatter records what was sent where.
+- Still blocked: an out-of-spec reading not yet judged (click Pass or Fail), or a failed lot whose Control Point has no Failure Location.
+- A failed inspection now counts as finished for the "QC must be finished before validating" rule.
+
 ## [19.0.1.0.26] - 2026-12-01
 
 ### Fixed

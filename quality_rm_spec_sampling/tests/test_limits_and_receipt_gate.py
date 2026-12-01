@@ -157,15 +157,34 @@ class TestRmQcReceiptFlow(TransactionCase):
         self.assertNotEqual(picking.state, 'done')
         self.assertTrue(picking.rm_qc_check_ids.filtered('rm_qc_specification_id'))
 
-    def test_failed_qc_blocks_validation(self):
+    def test_failed_qc_without_failure_location_blocks_validation(self):
         self._activate()
         picking = self._receipt()
         picking.action_rm_qc_create_checks()
         check = picking.rm_qc_check_ids.filtered('rm_qc_specification_id')
+        check.point_id.failure_location_ids = False
         check.do_fail()
         self.assertEqual(picking.rm_qc_state, 'fail')
         with self.assertRaises(UserError):
             picking.button_validate()
+
+    def test_failed_qc_goes_to_failure_location(self):
+        self._activate()
+        picking = self._receipt()
+        picking.action_rm_qc_create_checks()
+        check = picking.rm_qc_check_ids.filtered('rm_qc_specification_id')
+        if not check.point_id:
+            return  # failure locations live on Control Points
+        quarantine = self.env['stock.location'].create({
+            'name': 'Test Quarantine', 'usage': 'internal',
+            'location_id': picking.location_dest_id.location_id.id})
+        check.point_id.failure_location_ids = [(6, 0, [quarantine.id])]
+        check.do_fail()
+        picking.with_context(skip_sanity_check=True).button_validate()
+        self.assertEqual(check.failure_location_id, quarantine)
+        lines = picking.move_line_ids.filtered(lambda ml: ml.product_id == check.product_id)
+        self.assertTrue(lines)
+        self.assertTrue(all(ml.location_dest_id == quarantine for ml in lines))
 
     def test_qc_required_product_is_lot_tracked(self):
         self.assertEqual(self.product.tracking, 'lot')
