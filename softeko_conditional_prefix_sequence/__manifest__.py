@@ -2,7 +2,10 @@
     "name": "Conditional Prefix Sequence",
     "version": "19.0.6.0.0",
     "summary": "Conditional sequences with configurable field-based independent counters",
-    "author": "Softeko_Lamia",
+    "author": "Softeko",
+    "maintainer": "Softeko",
+    "website": "https://www.softeko.co/",
+    "support": "contact@softeko.co",
     "category": "Customizations",
     "license": "LGPL-3",
     "depends": [
@@ -19,6 +22,7 @@
         "security/ir.model.access.csv",
         "views/ir_sequence_views.xml",
     ],
+    "images": ["static/description/images/cover_animation.gif"],
     "installable": True,
     "application": False,
 }
