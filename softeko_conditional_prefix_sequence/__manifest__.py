@@ -17,6 +17,8 @@
         "mrp",
         "account",
     ],
+    # Renamed from conditional_prefix_sequence: both together would add every field and tab twice.
+    "excludes": ["conditional_prefix_sequence"],
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",

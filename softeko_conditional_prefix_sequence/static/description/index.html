@@ -230,10 +230,43 @@
                     <ol style="padding-left:20px;margin:0;color:#3D4B70;font-size:14px;line-height:1.75;">
                         <li>Install <strong>Conditional Prefix Sequence</strong> from Apps.</li>
                         <li>Activate developer mode and open <strong>Settings › Technical › Sequences</strong>.</li>
-                        <li>Create a sequence: choose the <strong>Model</strong>, set Prefix and Sequence Size, add a <strong>Condition</strong> and, if needed, <strong>Separate Counter By</strong>—it applies to the next document.</li>
+                        <li>Create a sequence: choose the <strong>Model</strong>, set Prefix and Sequence Size, add a <strong>Condition</strong> and, if needed, <strong>Separate Counter By</strong>—it applies to the next document. Screens for each step are below.</li>
                     </ol>
                 </div>
             </div>
+        </div>
+        <div style="margin-top:14px;padding:22px 24px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);">
+            <div style="display:inline-block;color:#3067FF;font-weight:800;font-size:12px;letter-spacing:1.6px;">STEP-BY-STEP SETUP</div>
+            <h3 style="color:#00176A;font-size:20px;margin:6px 0 2px;font-weight:800;">Create your first conditional sequence</h3>
+            <p style="color:#3D4B70;font-size:14px;margin:0;line-height:1.7;">Real Odoo 19 screens. The highlighted items are what you click or fill in.</p>
+            <div style="margin-top:18px;">
+            <table role="presentation" style="border-collapse:collapse;margin:0 0 10px;"><tr>
+                <td style="padding:0 12px 0 0;vertical-align:middle;"><div style="width:38px;height:38px;line-height:38px;text-align:center;border-radius:12px;background-color:#3067FF;color:#FFFFFF;font-weight:800;font-size:16px;">1</div></td>
+                <td style="padding:0;vertical-align:middle;"><div style="font-size:17px;font-weight:800;color:#00176A;">Activate the developer mode</div><div style="font-size:13px;color:#5E6B8C;">Go to <strong>Settings</strong>, scroll to <strong>Developer Tools</strong> and click <strong>Activate the developer mode</strong>.</div></td>
+            </tr></table>
+            <div style="padding:8px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);"><img src="images/setup_devmode.png" alt="Odoo Settings, Developer Tools: Activate the developer mode" style="display:block;width:100%;height:auto;border-radius:12px;"/></div>
+        </div>
+            <div style="margin-top:18px;">
+            <table role="presentation" style="border-collapse:collapse;margin:0 0 10px;"><tr>
+                <td style="padding:0 12px 0 0;vertical-align:middle;"><div style="width:38px;height:38px;line-height:38px;text-align:center;border-radius:12px;background-color:#3067FF;color:#FFFFFF;font-weight:800;font-size:16px;">2</div></td>
+                <td style="padding:0;vertical-align:middle;"><div style="font-size:17px;font-weight:800;color:#00176A;">Open Settings › Technical › Sequences</div><div style="font-size:13px;color:#5E6B8C;">The <strong>Technical</strong> menu appears in Settings. Under <strong>Sequences &amp; Identifiers</strong>, click <strong>Sequences</strong>.</div></td>
+            </tr></table>
+            <div style="padding:8px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);"><img src="images/setup_menu.png" alt="Settings Technical menu with Sequences highlighted" style="display:block;width:100%;height:auto;border-radius:12px;"/></div>
+        </div>
+            <div style="margin-top:18px;">
+            <table role="presentation" style="border-collapse:collapse;margin:0 0 10px;"><tr>
+                <td style="padding:0 12px 0 0;vertical-align:middle;"><div style="width:38px;height:38px;line-height:38px;text-align:center;border-radius:12px;background-color:#3067FF;color:#FFFFFF;font-weight:800;font-size:16px;">3</div></td>
+                <td style="padding:0;vertical-align:middle;"><div style="font-size:17px;font-weight:800;color:#00176A;">Click New and fill in the rule</div><div style="font-size:13px;color:#5E6B8C;">Enter a name, choose the <strong>Model</strong>, write the <strong>Prefix</strong> (field tokens allowed), set <strong>Sequence Size</strong> and, if each customer or vendor should have its own counter, choose <strong>Separate Counter By</strong>.</div></td>
+            </tr></table>
+            <div style="padding:8px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);"><img src="images/setup_new.png" alt="New sequence: Model Purchase Order, prefix PO/%(partner_id.ref)s/%(year)s/, counter by Vendor" style="display:block;width:100%;height:auto;border-radius:12px;"/></div>
+        </div>
+            <div style="margin-top:18px;">
+            <table role="presentation" style="border-collapse:collapse;margin:0 0 10px;"><tr>
+                <td style="padding:0 12px 0 0;vertical-align:middle;"><div style="width:38px;height:38px;line-height:38px;text-align:center;border-radius:12px;background-color:#3067FF;color:#FFFFFF;font-weight:800;font-size:16px;">4</div></td>
+                <td style="padding:0;vertical-align:middle;"><div style="font-size:17px;font-weight:800;color:#00176A;">Add the condition and save</div><div style="font-size:13px;color:#5E6B8C;">Open the <strong>Condition</strong> tab, add the rule with the domain editor (leave it empty for a fallback) and <strong>Save</strong>. The next document of that model gets its number from this sequence.</div></td>
+            </tr></table>
+            <div style="padding:8px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);"><img src="images/condition.png" alt="Condition tab with a rule on the customer country" style="display:block;width:100%;height:auto;border-radius:12px;"/></div>
+        </div>
         </div>
         <div style="margin-top:14px;padding:22px 24px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);">
             <div style="display:inline-block;color:#3067FF;font-weight:800;font-size:12px;letter-spacing:1.6px;">QUICK ANSWERS</div>
