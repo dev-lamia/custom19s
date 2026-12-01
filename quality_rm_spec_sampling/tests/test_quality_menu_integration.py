@@ -12,12 +12,12 @@ class TestQualityMenusSafe(TransactionCase):
         spec = self.env.ref('quality_rm_spec_sampling.menu_rm_qc_spec')
         check = self.env.ref('quality_rm_spec_sampling.menu_rm_qc_quality_checks')
         self.assertTrue(spec.active)
-        self.assertTrue(check.active)
+        # Inspections are opened from the native Quality Checks menu now.
+        self.assertFalse(check.active)
         self.assertEqual(spec.action.res_model, 'rm.qc.specification')
         self.assertEqual(check.action.res_model, 'quality.check')
         if not qroot.active:
             self.assertIn(root.id, menus.search([('id', 'parent_of', spec.id)]).ids)
-            self.assertIn(root.id, menus.search([('id', 'parent_of', check.id)]).ids)
 
     def test_quality_menu_integration_idempotent(self):
         menus = self.env['ir.ui.menu']
@@ -43,3 +43,12 @@ class TestQualityMenusSafe(TransactionCase):
             if native:
                 self.assertTrue(native.active)
                 self.assertEqual(native.action.res_model, model)
+
+    def test_native_forms_carry_rm_parts(self):
+        """RM Readings tab on the native check form, QC Standards button on the point form."""
+        check_arch = self.env['quality.check'].get_views(
+            [(self.env.ref('quality_control.quality_check_view_form').id, 'form')])['views']['form']['arch']
+        self.assertIn('rm_qc_parameter_line_ids', check_arch)
+        point_arch = self.env['quality.point'].get_views(
+            [(self.env.ref('quality.quality_point_view_form').id, 'form')])['views']['form']['arch']
+        self.assertIn('action_rm_qc_open_specifications', point_arch)

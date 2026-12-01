@@ -11,6 +11,9 @@
             sequence="15" action="action_rm_qc_pending_receipts"/>
   <menuitem id="menu_rm_qc_quality_checks" name="Quality Inspection" parent="menu_rm_qc_root"
             sequence="20" action="action_rm_qc_detailed_check"/>
+  <!-- Since 19.0.1.0.25 inspections live in the native Quality Checks menu
+       (same quality.check records, RM Readings tab on the native form). -->
+  <record id="menu_rm_qc_quality_checks" model="ir.ui.menu"><field name="active" eval="False"/></record>
 
   <menuitem id="menu_rm_qc_analysis" name="RM QC Analysis" parent="menu_rm_qc_root"
             sequence="30" action="action_rm_qc_analysis"/>

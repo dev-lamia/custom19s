@@ -498,7 +498,7 @@
   </record>
   <record id="action_rm_qc_detailed_form_view" model="ir.actions.act_window.view">
     <field name="act_window_id" ref="action_rm_qc_detailed_check"/>
-    <field name="view_mode">form</field><field name="view_id" ref="view_rm_qc_quality_check_form"/>
+    <field name="view_mode">form</field><field name="view_id" ref="quality_control.quality_check_view_form"/>
     <field name="sequence">3</field>
   </record>
   <record id="action_rm_qc_all_checks" model="ir.actions.act_window">

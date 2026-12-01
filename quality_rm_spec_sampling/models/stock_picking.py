@@ -253,7 +253,7 @@ class StockPicking(models.Model):
             'view_mode': 'list,form',
             'views': [
                 (self.env.ref('quality_rm_spec_sampling.view_rm_qc_quality_check_list').id, 'list'),
-                (self.env.ref('quality_rm_spec_sampling.view_rm_qc_quality_check_form').id, 'form'),
+                (self.env.ref('quality_control.quality_check_view_form').id, 'form'),
             ],
             'domain': [('picking_id', 'in', self.ids), ('rm_qc_specification_id', '!=', False)],
             'context': {'default_rm_qc_scope': 'incoming'},

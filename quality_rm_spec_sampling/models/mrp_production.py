@@ -56,7 +56,7 @@ class MrpProduction(models.Model):
             'name': _('Production QC Checks'), 'view_mode': 'list,form',
             'views': [
                 (self.env.ref('quality_rm_spec_sampling.view_rm_qc_quality_check_list').id, 'list'),
-                (self.env.ref('quality_rm_spec_sampling.view_rm_qc_quality_check_form').id, 'form'),
+                (self.env.ref('quality_control.quality_check_view_form').id, 'form'),
             ],
             'domain': [('rm_qc_production_id', 'in', self.ids)],
         }

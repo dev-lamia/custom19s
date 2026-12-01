@@ -17,6 +17,8 @@ class QualityCheck(models.Model):
     rm_qc_production_id = fields.Many2one('mrp.production', string='Manufacturing Order',
                                           ondelete='set null')
     rm_qc_stage = fields.Char(string='Production QC Stage')
+    rm_qc_product_required = fields.Boolean(
+        related='product_id.rm_qc_required', string='RM QC Required')
     rm_qc_date = fields.Datetime(string='Inspection Date', default=fields.Datetime.now,
                                  readonly=True)
     rm_qc_inspector_id = fields.Many2one('res.users', string='QC Inspector',

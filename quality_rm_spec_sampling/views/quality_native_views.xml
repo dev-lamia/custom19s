@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- ================================================================
+       Native Quality Check form: RM Readings tab
+       The RM inspection is the same quality.check record, so it is shown
+       inside Odoo's own Quality Checks form instead of a separate menu.
+       ================================================================ -->
+  <record id="view_quality_check_form_rm_readings" model="ir.ui.view">
+    <field name="name">quality.check.form.rm.readings</field>
+    <field name="model">quality.check</field>
+    <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//header" position="inside">
+        <field name="rm_qc_product_required" invisible="1"/>
+        <button name="action_rm_qc_load_specification" type="object" string="Load QC Tests"
+                class="btn-secondary"
+                invisible="not rm_qc_product_required or quality_state in ('pass', 'fail') or rm_qc_parameter_line_ids"/>
+      </xpath>
+
+      <xpath expr="//notebook/page[@name='notes']" position="before">
+        <page string="RM Readings" name="rm_qc_readings"
+              invisible="not rm_qc_product_required and not rm_qc_parameter_line_ids">
+          <group>
+            <group>
+              <field name="rm_qc_specification_id" string="QC Standard"/>
+              <field name="rm_qc_inspector_id" string="Inspector" widget="many2one_avatar_user"/>
+            </group>
+            <group>
+              <field name="rm_qc_progress" widget="progressbar" string="Results entered"/>
+              <field name="rm_qc_po_reference" string="PO Number" invisible="not rm_qc_po_reference"/>
+            </group>
+          </group>
+
+          <div class="alert alert-danger py-2" role="alert"
+               invisible="rm_qc_failed_count == 0 or quality_state in ('pass', 'fail')">
+            <field name="rm_qc_failed_count" class="oe_inline fw-bold"/>
+            reading(s) are outside the allowed range. Re-check, or click <b>Fail</b>.
+          </div>
+          <div class="text-muted mb-2"
+               invisible="quality_state in ('pass', 'fail') or not rm_qc_parameter_line_ids">
+            Click <b>Enter Results</b> on a test to type its measurements.
+          </div>
+          <div class="text-muted mb-2"
+               invisible="quality_state in ('pass', 'fail') or rm_qc_parameter_line_ids">
+            Click <b>Load QC Tests</b> to bring the tests from the product's active QC Standard.
+          </div>
+
+          <field name="rm_qc_parameter_line_ids" nolabel="1"
+                 readonly="quality_state in ('pass', 'fail')">
+            <list decoration-danger="failed_count &gt; 0"
+                  decoration-success="progress &gt;= 100 and failed_count == 0"
+                  decoration-muted="samples_to_test &lt;= 0">
+              <field name="name" string="Test"/>
+              <field name="limit_display" string="Allowed"/>
+              <field name="target_text" string="TDS Target" optional="hide"/>
+              <field name="samples_to_test" string="Samples"/>
+              <field name="measurements_per_sample" string="Tests / Sample" optional="hide"/>
+              <field name="progress" widget="progressbar"/>
+              <field name="pass_count" string="Pass" decoration-success="pass_count &gt; 0"/>
+              <field name="oos_count" string="Out of Spec" decoration-danger="oos_count &gt; 0"/>
+              <field name="fail_count" string="Fail" decoration-danger="fail_count &gt; 0"/>
+              <field name="pending_count" string="Pending" optional="show"/>
+              <field name="test_result" string="Result" widget="badge"
+                     decoration-success="test_result == 'pass'"
+                     decoration-danger="test_result == 'fail'"
+                     decoration-muted="test_result == 'pending'"/>
+              <field name="failed_count" column_invisible="1"/>
+              <button name="action_open_measurement_logs" type="object" string="Enter Results"
+                      icon="fa-pencil-square-o" class="btn-primary"
+                      invisible="progress &gt;= 100"/>
+              <button name="action_open_measurement_logs" type="object" string="View"
+                      icon="fa-eye" class="btn-link"
+                      invisible="progress &lt; 100"/>
+            </list>
+          </field>
+
+          <group string="More details">
+            <group>
+              <field name="rm_qc_scope" string="Inspection Type"/>
+              <field name="rm_qc_batch_reference" string="Batch Number"/>
+              <field name="rm_qc_date" string="Inspection Date"/>
+            </group>
+            <group>
+              <field name="rm_qc_production_id" string="Manufacturing Order"
+                     invisible="rm_qc_scope != 'production'"/>
+              <field name="rm_qc_stage" string="Production Stage"
+                     invisible="rm_qc_scope != 'production'"/>
+            </group>
+          </group>
+          <field name="rm_qc_review_notes" nolabel="1"
+                 placeholder="QC review / observations..."/>
+        </page>
+      </xpath>
+    </field>
+  </record>
+
+  <!-- ================================================================
+       Native Control Point form: link to the QC Standards (TDS) of
+       the products / categories the point covers.
+       ================================================================ -->
+  <record id="view_quality_point_form_rm_specifications" model="ir.ui.view">
+    <field name="name">quality.point.form.rm.specifications</field>
+    <field name="model">quality.point</field>
+    <field name="inherit_id" ref="quality.quality_point_view_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[@name='button_box']" position="inside">
+        <button name="action_rm_qc_open_specifications" type="object"
+                class="oe_stat_button" icon="fa-list-alt">
+          <field name="rm_qc_specification_count" widget="statinfo" string="QC Standards"/>
+        </button>
+      </xpath>
+    </field>
+  </record>
+</odoo>

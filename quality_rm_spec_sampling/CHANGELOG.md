@@ -1,3 +1,11 @@
+## [19.0.1.0.25] - 2026-12-01
+
+### Changed
+- **Quality Inspection is now inside Quality Checks.** Both were the same `quality.check` records. The separate *Quality Inspection* menu is hidden; Odoo's own **Quality Checks** form gets an **RM Readings** tab (QC Standard, progress, tests with *Enter Results*, more details, review notes) and a **Load QC Tests** button. The tab shows only for products with *Incoming QC Required*.
+- Receipt / MO "QC" buttons and Pending RM QC open the native Quality Check form.
+- **Control Points** form: new **QC Standards** smart button listing the RM QC Specifications of the products / categories the point covers. RM QC Specification stays its own model (several tests with limits, sampling and versions per product, which a Control Point cannot hold) and keeps its own menu.
+- Nothing is migrated or deleted: existing checks, readings and specifications are unchanged.
+
 ## [19.0.1.0.24] - 2026-12-01
 
 ### Changed

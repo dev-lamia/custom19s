@@ -132,7 +132,6 @@ class IrUiMenu(models.Model):
         items = (
             ('menu_rm_qc_spec', control, 40),
             ('menu_rm_qc_pending', control, 42),
-            ('menu_rm_qc_quality_checks', control, 45),
             ('menu_rm_qc_analysis', reporting, 50),
             ('menu_rm_qc_parameters', config, 80),
             ('menu_rm_qc_defects', config, 81),
@@ -154,7 +153,10 @@ class IrUiMenu(models.Model):
             _logger.exception('RM QC: unable to restore native Quality menus')
 
         # Only now hide the old root; never hide it when menu placement failed.
-        for short_id in ('menu_rm_qc_root', 'menu_rm_qc_master', 'menu_rm_qc_pr'):
+        # The custom 'Quality Inspection' menu is also hidden: inspections are
+        # opened from the native Quality Checks menu (same records).
+        for short_id in ('menu_rm_qc_root', 'menu_rm_qc_master', 'menu_rm_qc_pr',
+                         'menu_rm_qc_quality_checks'):
             item = self._rm_qc_menu(short_id)
             if item and item.active:
                 item.sudo().write({'active': False})
