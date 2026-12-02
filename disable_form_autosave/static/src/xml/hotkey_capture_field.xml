@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="disable_form_autosave.HotkeyCaptureField">
+        <div class="o_dfa_hotkey_capture d-flex align-items-center gap-2 w-100">
+            <t t-if="props.readonly">
+                <span t-esc="displayValue"/>
+            </t>
+            <t t-else="">
+                <input
+                    type="text"
+                    class="o_input"
+                    readonly="readonly"
+                    t-att-id="props.id"
+                    t-att-value="displayValue"
+                    placeholder="Click here and press your shortcut"
+                    t-on-keydown="onKeydown"
+                />
+                <button
+                    t-if="value"
+                    type="button"
+                    class="btn btn-link btn-sm text-muted p-0"
+                    title="Remove shortcut"
+                    t-on-click="onClear"
+                ><i class="fa fa-times"/></button>
+            </t>
+        </div>
+    </t>
+</templates>

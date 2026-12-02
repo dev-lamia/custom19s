@@ -11,15 +11,28 @@ import { UnsavedChangesDialog } from "./unsaved_changes_dialog";
 patch(FormController.prototype, {
     setup() {
         super.setup(...arguments);
-        this.disableFormAutoSave = false;
+        this.autosaveToggle = useService("disable_form_autosave");
 
         onWillStart(async () => {
-            this.disableFormAutoSave = await this.orm.call(
-                "res.users",
-                "get_disable_form_autosave",
-                []
-            );
+            await this.autosaveToggle.load();
         });
+    },
+
+    get disableFormAutoSave() {
+        return this.autosaveToggle.state.enabled;
+    },
+
+    async onRecordSaved(record, changes) {
+        const result = await super.onRecordSaved(...arguments);
+        if (
+            record.resModel === "res.users" &&
+            changes &&
+            ("disable_form_autosave_pref" in changes ||
+                "disable_form_autosave_hotkey" in changes)
+        ) {
+            await this.autosaveToggle.load();
+        }
+        return result;
     },
 
     async _hasUnsavedChanges() {
