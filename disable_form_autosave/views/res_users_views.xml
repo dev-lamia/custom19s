@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='other_preferences']" position="inside">
                 <field name="disable_form_autosave_pref" readonly="0" widget="boolean_toggle"/>
-                <field name="disable_form_autosave_hotkey" readonly="0" widget="dfa_hotkey_capture"/>
+                <field name="dfa_save_hotkey" readonly="0" widget="dfa_hotkey_capture"/>
             </xpath>
         </field>
     </record>

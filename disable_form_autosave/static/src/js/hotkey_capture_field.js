@@ -74,7 +74,7 @@ export class HotkeyCaptureField extends Component {
         const hasModifier = parts.includes("alt") || parts.includes("control");
         if (!hasModifier || !ALLOWED_KEYS.includes(key)) {
             this.notification.add(
-                _t("Use Alt or Ctrl together with a letter, number or arrow key (e.g. Alt + Shift + S)."),
+                _t("Use Alt or Ctrl together with a letter, number or arrow key (e.g. Ctrl + S)."),
                 { type: "warning" }
             );
             return;

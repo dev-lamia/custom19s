@@ -4,7 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { FormController } from "@web/views/form/form_controller";
 import { patch } from "@web/core/utils/patch";
-import { onWillStart } from "@odoo/owl";
+import { onMounted, onWillStart, onWillUnmount } from "@odoo/owl";
 
 import { UnsavedChangesDialog } from "./unsaved_changes_dialog";
 
@@ -12,10 +12,49 @@ patch(FormController.prototype, {
     setup() {
         super.setup(...arguments);
         this.autosaveToggle = useService("disable_form_autosave");
+        this._dfaHotkeyService = useService("hotkey");
+        this._dfaRemoveSaveHotkey = null;
 
         onWillStart(async () => {
             await this.autosaveToggle.load();
         });
+
+        // User's own save shortcut (from Preferences). Registered like Odoo's
+        // own form hotkeys: it only fires for the form that is currently
+        // active (e.g. not for the form behind an open dialog).
+        onMounted(() => {
+            const saveHotkey = this.autosaveToggle.state.saveHotkey;
+            if (!saveHotkey) {
+                return;
+            }
+            try {
+                this._dfaRemoveSaveHotkey = this._dfaHotkeyService.add(
+                    saveHotkey,
+                    () => this._dfaSaveFromHotkey(),
+                    {
+                        bypassEditableProtection: true,
+                        isAvailable: (target) =>
+                            !target?.closest?.(".o_dfa_hotkey_capture"),
+                    }
+                );
+            } catch (error) {
+                console.warn("disable_form_autosave: invalid save shortcut", saveHotkey, error);
+            }
+        });
+
+        onWillUnmount(() => {
+            if (this._dfaRemoveSaveHotkey) {
+                this._dfaRemoveSaveHotkey();
+                this._dfaRemoveSaveHotkey = null;
+            }
+        });
+    },
+
+    async _dfaSaveFromHotkey() {
+        if (!this.model.root.isInEdition || !(await this._hasUnsavedChanges())) {
+            return;
+        }
+        return this.saveButtonClicked();
     },
 
     get disableFormAutoSave() {
@@ -28,7 +67,7 @@ patch(FormController.prototype, {
             record.resModel === "res.users" &&
             changes &&
             ("disable_form_autosave_pref" in changes ||
-                "disable_form_autosave_hotkey" in changes)
+                "dfa_save_hotkey" in changes)
         ) {
             await this.autosaveToggle.load();
         }

@@ -1,6 +1,6 @@
 {
     "name": "Disable Form Auto Save",
-    "version": "19.0.1.0.5",
+    "version": "19.0.1.0.6",
     "summary": "Disable silent form auto-save and require explicit saving",
     "author": "Softeko_Lamia",
     "category": "Customizations",

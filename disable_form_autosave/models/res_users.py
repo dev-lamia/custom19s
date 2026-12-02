@@ -19,12 +19,12 @@ class ResUsers(models.Model):
             "explicitly."
         ),
     )
-    disable_form_autosave_hotkey = fields.Char(
-        string="Auto Save Shortcut",
-        default="alt+shift+s",
+    dfa_save_hotkey = fields.Char(
+        string="Save Shortcut",
+        default="control+s",
         help=(
-            "Keyboard shortcut that turns 'Disable Form Auto Save' on/off. "
-            "Click the field and press your own key combination "
+            "Your own keyboard shortcut to save the open form. "
+            "Click the field and press your key combination "
             "(must include Alt or Ctrl). Leave empty for no shortcut."
         ),
     )
@@ -33,20 +33,20 @@ class ResUsers(models.Model):
     def SELF_READABLE_FIELDS(self):
         return super().SELF_READABLE_FIELDS + [
             "disable_form_autosave_pref",
-            "disable_form_autosave_hotkey",
+            "dfa_save_hotkey",
         ]
 
     @property
     def SELF_WRITEABLE_FIELDS(self):
         return super().SELF_WRITEABLE_FIELDS + [
             "disable_form_autosave_pref",
-            "disable_form_autosave_hotkey",
+            "dfa_save_hotkey",
         ]
 
-    @api.constrains("disable_form_autosave_hotkey")
-    def _check_disable_form_autosave_hotkey(self):
+    @api.constrains("dfa_save_hotkey")
+    def _check_dfa_save_hotkey(self):
         for user in self:
-            hotkey = (user.disable_form_autosave_hotkey or "").strip().lower()
+            hotkey = (user.dfa_save_hotkey or "").strip().lower()
             if not hotkey:
                 continue
             parts = hotkey.split("+")
@@ -59,8 +59,8 @@ class ResUsers(models.Model):
             ):
                 raise ValidationError(_(
                     "Invalid shortcut '%(hotkey)s'. Use Alt or Ctrl together with "
-                    "a letter, number or arrow key, e.g. Alt + Shift + S.",
-                    hotkey=user.disable_form_autosave_hotkey,
+                    "a letter, number or arrow key, e.g. Ctrl + S.",
+                    hotkey=user.dfa_save_hotkey,
                 ))
 
     @api.model
@@ -72,11 +72,5 @@ class ResUsers(models.Model):
         user = self.env.user.sudo()
         return {
             "enabled": bool(user.disable_form_autosave_pref),
-            "hotkey": (user.disable_form_autosave_hotkey or "").strip().lower(),
+            "hotkey": (user.dfa_save_hotkey or "").strip().lower(),
         }
-
-    @api.model
-    def toggle_disable_form_autosave(self):
-        user = self.env.user.sudo()
-        user.disable_form_autosave_pref = not user.disable_form_autosave_pref
-        return bool(user.disable_form_autosave_pref)
