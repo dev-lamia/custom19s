@@ -23,8 +23,8 @@ patch(FormController.prototype, {
         // own form hotkeys: it only fires for the form that is currently
         // active (e.g. not for the form behind an open dialog).
         onMounted(() => {
-            const saveHotkey = this.autosaveToggle.state.saveHotkey;
-            if (!saveHotkey) {
+            const { enabled, saveHotkey } = this.autosaveToggle.state;
+            if (!enabled || !saveHotkey) {
                 return;
             }
             try {
