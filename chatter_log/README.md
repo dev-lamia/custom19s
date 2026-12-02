@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Odoo | 19 |
-| Version | 19.0.11.0.0 |
+| Version | 19.0.12.0.0 |
 | Technical addon name | `chatter_log` (was `global_system_audit`) |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-11-30 |

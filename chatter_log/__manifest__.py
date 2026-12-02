@@ -1,6 +1,6 @@
 {
     'name': 'Chatter Log',
-    'version': '19.0.11.0.0',
+    'version': '19.0.12.0.0',
     'author': 'Softeko_Lamia',
     'category': 'Customizations',
     'summary': 'Record changes and Studio customizations in chatter',

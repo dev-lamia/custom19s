@@ -1,5 +1,14 @@
 # Changelog
 
+## [19.0.12.0.0] - 2026-12-02
+
+- [Changed] Code changes in the Customization Log are shown GitHub style: red removed lines, green added lines, blue hunk headers, old/new line numbers, and "+added −removed" counts.
+- [Changed] Notes are organized: Report / Template (or View) with technical ID in grey, a bullet list of changes, then "By … via …", then the code.
+- [Fixed] Studio report copies ("report_saleorder_document copy(1)") are matched to their report by following `t-call` from the report's main template, so the report name is shown.
+- [Fixed] Identical diffs (a standalone Studio copy's own XML and its effective template) are shown and attached once. Attachments start with `previous_` / `new_`.
+- [Changed] Odoo-generated `gen_key.*` view keys are not shown.
+- [Test] 16/16 tests pass on Odoo 19 Community; chatter rendering checked in headless Chrome.
+
 ## [19.0.11.0.0] - 2026-12-02
 
 - [Fixed] Saving a view with identical XML (Studio and modules do this) no longer posts a vague "View Updated: List view of …" note. Odoo's bookkeeping fields (`arch_updated`, `arch_prev`, `arch_fs`, …) are ignored.

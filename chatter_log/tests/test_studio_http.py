@@ -182,17 +182,19 @@ class TestStudioChatterHttp(HttpCase):
         message = log.message_ids.sorted('id')[-1]
         body = message.body
         self.assertIn('Report:', body)
-        self.assertIn('Model Overview (base.report_irmodeloverview)', body)
+        self.assertIn('Model Overview', body)
+        self.assertIn('(base.report_irmodeloverview)', body)
+        self.assertNotIn('gen_key.', body)
         self.assertIn('Report Label Changed', body)
-        self.assertIn('<pre>', body)
-        self.assertIn('-', body)
+        self.assertIn('#e6ffec', body)   # green added line
+        self.assertIn('#ffebe9', body)   # red removed line
         self.assertIn('Access Rights', body)
         self.assertIn('Permissions', body)
         names = message.attachment_ids.mapped('name')
-        self.assertTrue(any(name.endswith('_previous.xml') for name in names), names)
-        self.assertTrue(any(name.endswith('_new.xml') for name in names), names)
+        self.assertTrue(any(name.startswith('previous_') for name in names), names)
+        self.assertTrue(any(name.startswith('new_') for name in names), names)
         new_file = message.attachment_ids.filtered(
-            lambda a: a.name.endswith('report_template_new.xml'))
+            lambda a: a.name.startswith('new_') and a.name.endswith('report_template.xml'))
         self.assertIn(b'Permissions', new_file.raw)
 
     def test_server_action_code_diff(self):
@@ -205,9 +207,10 @@ class TestStudioChatterHttp(HttpCase):
         action.write({'code': 'records.write({"comment": "b"})'})
         log = self.env['chatter.log.model'].search([('model_id.model', '=', 'res.partner')])
         body = log.message_ids.sorted('id')[-1].body
-        self.assertIn('Python Code', body)
-        self.assertIn('-records.write({"comment": "a"})', body.replace('&#34;', '"').replace('&quot;', '"'))
-        self.assertIn('+records.write({"comment": "b"})', body.replace('&#34;', '"').replace('&quot;', '"'))
+        text = body.replace('&#34;', '"').replace('&quot;', '"')
+        self.assertIn('Python Code', text)
+        self.assertRegex(text, r'#ffebe9[^>]*>.*?- records\.write\(\{"comment": "a"\}\)')
+        self.assertRegex(text, r'#e6ffec[^>]*>.*?\+ records\.write\(\{"comment": "b"\}\)')
 
     def test_view_saved_without_change_posts_nothing(self):
         """Re-saving identical XML (Studio, modules) must not create vague notes."""
@@ -230,3 +233,29 @@ class TestStudioChatterHttp(HttpCase):
         body = log.message_ids.sorted('id')[-1].body
         self.assertIn('16 → 99', body)
         self.assertIn('via server code', body)
+
+    def test_studio_report_copy_named_once(self):
+        """Studio copies report templates: the report is still named and the code shown once."""
+        admin = self.env.ref('base.user_admin')
+        env = self.env(user=admin)
+        source = env.ref('base.report_irmodeloverview')
+        document = env['ir.ui.view'].create({
+            'name': 'report_irmodeloverview copy(1)', 'type': 'qweb',
+            'key': 'studio_customization.report_irmodel_doc_copy', 'arch': source.arch_db,
+        })
+        env['ir.ui.view'].create({
+            'name': 'studio main copy', 'type': 'qweb', 'key': 'studio_customization.report_irmodel_main',
+            'arch': '<t t-name="studio_customization.report_irmodel_main">'
+                    '<t t-call="studio_customization.report_irmodel_doc_copy"/></t>',
+        })
+        env['ir.actions.report'].create({
+            'name': 'Model Overview copy(1)', 'model': 'ir.model', 'report_type': 'qweb-pdf',
+            'report_name': 'studio_customization.report_irmodel_main',
+        })
+        document.write({'arch': document.arch_db.replace('Security', 'Securityyyy')})
+        log = self.env['chatter.log.model'].search([('model_id.model', '=', 'ir.model')])
+        message = log.message_ids.sorted('id')[-1]
+        self.assertIn('Model Overview copy(1)', message.body)
+        self.assertIn('studio_customization.report_irmodel_main', message.body)
+        self.assertEqual(message.body.count('<strong>Code</strong>'), 1, message.body)
+        self.assertEqual(len(message.attachment_ids), 2, message.attachment_ids.mapped('name'))

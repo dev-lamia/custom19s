@@ -11,7 +11,7 @@ from odoo.tools import html2plaintext
 
 from .view_diff import semantic_changes
 from .report_diff import report_changes
-from .code_diff import diff as code_diff, pretty as code_pretty
+from .code_diff import counts_html, diff_html, pretty as code_pretty
 from lxml import etree
 
 _logger = logging.getLogger(__name__)
@@ -170,20 +170,24 @@ class Base(models.AbstractModel):
                 return  # saved without any real change
             view_label = self._global_audit_view_label(record_name)
             identity = self._global_audit_view_identity()
-            header = [Markup('<p><strong>%s:</strong> %s%s</p>') % (
-                _('View'), view_label, Markup(' (%s)') % identity if identity else '')]
+            grey = 'color: #6e7781'
             report = self._global_audit_report_record() if self._global_audit_is_report() else None
+            header = []
             if report:
-                header.insert(0, Markup('<p><strong>%s:</strong> %s (%s)</p>') % (
-                    _('Report'), report.name, report.report_name))
-            if not note_lines and not field_lines:
-                note_lines = [Markup('<p><strong>%s</strong></p>') % (
+                header.append(Markup('<p style="margin: 0"><strong>%s:</strong> %s <span style="%s">(%s)</span></p>') % (
+                    _('Report'), report.name, grey, report.report_name))
+            header.append(Markup('<p style="margin: 0"><strong>%s:</strong> %s%s</p>') % (
+                _('Template') if report or self._global_audit_is_report() else _('View'), view_label,
+                Markup(' <span style="%s">(%s)</span>') % (grey, identity) if identity else ''))
+            items = [Markup('<li><strong>%s:</strong> %s</li>') % (heading, detail)
+                     for heading, detail in (view_notes or [])]
+            items += [Markup(str(line)) for line in field_lines]
+            if not items:
+                items = [Markup('<li><strong>%s</strong></li>') % (
                     {'create': _('View Created'), 'unlink': _('View Deleted'),
                      'archive': _('View Archived'), 'unarchive': _('View Unarchived')}.get(
                         operation, _('View XML Changed')))]
-            body = Markup('').join(header + note_lines)
-            if field_lines:
-                body += Markup('<ul>') + Markup('').join(field_lines) + Markup('</ul>')
+            body = Markup('').join(header) + Markup('<ul style="margin: 6px 0">%s</ul>') % Markup('').join(items)
         else:
             body = Markup('<p><strong>%s</strong>%s</p>') % (
                 title, (' — ' + record_name) if self._name.startswith(TECHNICAL_PREFIXES) else '')
@@ -211,7 +215,8 @@ class Base(models.AbstractModel):
         if not (lines or code_changes or operation != 'write'):
             return
         if self._name in CUSTOMIZATION_MODELS:
-            body += Markup('<p><em>%s</em></p>') % self._global_audit_source_line(actor)
+            body += Markup('<p style="color: #6e7781; margin: 0"><em>%s</em></p>') % (
+                self._global_audit_source_line(actor))
         for chatter, with_code in targets:
             note = body
             if code_changes and with_code:
@@ -234,7 +239,8 @@ class Base(models.AbstractModel):
         if self._name != 'ir.ui.view' or len(self) != 1 or not self.exists():
             return ''
         try:
-            return self.sudo().get_external_id().get(self.id) or self.sudo().key or ''
+            identity = self.sudo().get_external_id().get(self.id) or self.sudo().key or ''
+            return '' if identity.startswith('gen_key.') else identity
         except Exception:
             return ''
 
@@ -267,17 +273,30 @@ class Base(models.AbstractModel):
         return _('a web request'), path
 
     @api.model
+    def _global_audit_unique_code(self, code_changes):
+        """Drop repeated diffs, e.g. a standalone Studio report copy whose own XML
+        and effective template are the same document."""
+        seen, unique = set(), []
+        for label, old, new in code_changes:
+            key = (code_pretty(old).strip(), code_pretty(new).strip())
+            if key in seen or key[0] == key[1]:
+                continue
+            seen.add(key)
+            unique.append((label, old, new))
+        return unique
+
+    @api.model
     def _global_audit_code_body(self, code_changes):
         parts = []
-        for label, old, new in code_changes:
-            text, cut = code_diff(old, new)
-            if not text:
+        for label, old, new in self._global_audit_unique_code(code_changes):
+            box, added, removed, cut = diff_html(old, new)
+            if not box:
                 continue
-            parts.append(Markup('<p><strong>%s</strong> (%s)</p>') % (
-                label, _('previous → new, lines starting with - were removed and + were added')))
-            parts.append(Markup('<pre>%s</pre>') % text)
+            parts.append(Markup('<p style="margin: 12px 0 0 0"><strong>%s</strong> · %s %s</p>') % (
+                _('Code'), label, counts_html(added, removed)))
+            parts.append(box)
             if cut:
-                parts.append(Markup('<p><em>%s</em></p>') % _(
+                parts.append(Markup('<p style="color: #6e7781"><em>%s</em></p>') % _(
                     '%s more lines: see the attached previous and new code.', cut))
         return Markup('').join(parts)
 
@@ -285,14 +304,14 @@ class Base(models.AbstractModel):
         """Attach the full previous and new code to the Customization Log note."""
         base = re.sub(r'[^\w.-]+', '_', record_name or self._name).strip('_')[:60] or 'code'
         attachments = self.env['ir.attachment'].sudo()
-        for label, old, new in code_changes:
+        for label, old, new in self._global_audit_unique_code(code_changes):
             is_xml = (old or new or '').lstrip().startswith('<')
             suffix = re.sub(r'[^\w]+', '_', label).strip('_').lower()
             for kind, value in (('previous', old), ('new', new)):
                 if not value:
                     continue
                 attachments |= attachments.create({
-                    'name': '%s_%s_%s.%s' % (base, suffix, kind, 'xml' if is_xml else 'txt'),
+                    'name': '%s_%s_%s.%s' % (kind, base, suffix, 'xml' if is_xml else 'txt'),
                     'raw': code_pretty(value).encode(),
                     'mimetype': 'text/plain',
                     'res_model': chatter._name, 'res_id': chatter.id,
@@ -325,7 +344,10 @@ class Base(models.AbstractModel):
             old, new = before.get(name, ''), after.get(name, '')
             if old != new:
                 field = self._fields.get(name)
-                label = _('View Architecture') if name == 'arch_db' else (field.string or name)
+                if name == 'arch_db':
+                    label = _('Template XML') if self._global_audit_is_report() else _('View XML')
+                else:
+                    label = field.string or name
                 changes.append((label, old, new))
         if report_before and report_after and report_before[0] != report_after[0]:
             changes.append((_('Report Template'), report_before[0], report_after[0]))
@@ -342,10 +364,21 @@ class Base(models.AbstractModel):
                 keys.add(view.key)
             view = view.inherit_id
         keys |= {key[:-len('_document')] for key in keys if key.endswith('_document')}
-        if not keys:
-            return None
-        return self.env['ir.actions.report'].sudo().search(
-            [('report_name', 'in', sorted(keys))], limit=1) or None
+        reports = self.env['ir.actions.report'].sudo()
+        views = self.env['ir.ui.view'].sudo().with_context(active_test=False)
+        # Studio copies report templates; follow t-call up to the report's main
+        # template (e.g. report_saleorder -> report_saleorder_document copy).
+        for _depth in range(3):
+            if not keys:
+                return None
+            report = reports.search([('report_name', 'in', sorted(keys))], limit=1)
+            if report:
+                return report
+            leaves = [('arch_db', 'ilike', pattern % key) for key in sorted(keys)
+                      for pattern in ('t-call="%s"', "t-call='%s'")]
+            callers = views.search(['|'] * (len(leaves) - 1) + leaves, limit=20)
+            keys = {view.key for view in callers if view.key} - keys
+        return None
 
     @api.model
     def _global_audit_field_type_label(self, ttype):
