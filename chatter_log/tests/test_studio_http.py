@@ -110,6 +110,7 @@ class TestStudioChatterHttp(HttpCase):
         self.assertIn('Field Added', bodies)
         self.assertIn('List view of Contact', bodies)
         self.assertFalse(partner.message_ids.filtered(lambda m: 'Field Added' in (m.body or '')))
+        self.assertRegex(bodies, r'By [^<]+ \(admin\) via Studio')
 
     def test_technical_changes_go_to_model_log(self):
         """Settings > Technical style changes (no Studio, no form) are logged per model."""
@@ -163,3 +164,69 @@ class TestStudioChatterHttp(HttpCase):
         """
         self.browser_js('/odoo/action-base.action_partner_form', code, ready="!!document.querySelector('.o_list_view, .o_kanban_view')",
                         login='admin', timeout=120)
+
+    def test_report_change_shows_report_name_and_code(self):
+        """Studio report edit: report name, previous/new code and attachments in the log."""
+        admin = self.env.ref('base.user_admin')
+        env = self.env(user=admin)
+        template = env.ref('base.report_irmodeloverview')
+        arch = ('<data><xpath expr="//u/strong[text()=\'Security\']" position="replace">'
+                '<strong>%s</strong></xpath></data>')
+        view = env['ir.ui.view'].create({
+            'name': 'Odoo Studio: report_irmodeloverview customization', 'type': 'qweb',
+            'inherit_id': template.id, 'mode': 'extension', 'arch': arch % 'Access Rights',
+        })
+        view.write({'arch': arch % 'Permissions'})
+        log = self.env['chatter.log.model'].search([('model_id.model', '=', 'ir.model')])
+        self.assertTrue(log)
+        message = log.message_ids.sorted('id')[-1]
+        body = message.body
+        self.assertIn('Report:', body)
+        self.assertIn('Model Overview (base.report_irmodeloverview)', body)
+        self.assertIn('Report Label Changed', body)
+        self.assertIn('<pre>', body)
+        self.assertIn('-', body)
+        self.assertIn('Access Rights', body)
+        self.assertIn('Permissions', body)
+        names = message.attachment_ids.mapped('name')
+        self.assertTrue(any(name.endswith('_previous.xml') for name in names), names)
+        self.assertTrue(any(name.endswith('_new.xml') for name in names), names)
+        new_file = message.attachment_ids.filtered(
+            lambda a: a.name.endswith('report_template_new.xml'))
+        self.assertIn(b'Permissions', new_file.raw)
+
+    def test_server_action_code_diff(self):
+        admin = self.env.ref('base.user_admin')
+        env = self.env(user=admin)
+        action = env['ir.actions.server'].create({
+            'name': 'Chatter Log Code Test', 'model_id': env['ir.model']._get('res.partner').id,
+            'state': 'code', 'code': 'records.write({"comment": "a"})',
+        })
+        action.write({'code': 'records.write({"comment": "b"})'})
+        log = self.env['chatter.log.model'].search([('model_id.model', '=', 'res.partner')])
+        body = log.message_ids.sorted('id')[-1].body
+        self.assertIn('Python Code', body)
+        self.assertIn('-records.write({"comment": "a"})', body.replace('&#34;', '"').replace('&quot;', '"'))
+        self.assertIn('+records.write({"comment": "b"})', body.replace('&#34;', '"').replace('&quot;', '"'))
+
+    def test_view_saved_without_change_posts_nothing(self):
+        """Re-saving identical XML (Studio, modules) must not create vague notes."""
+        admin = self.env.ref('base.user_admin')
+        env = self.env(user=admin)
+        view = env['ir.ui.view'].create({
+            'name': 'chatter log same arch', 'type': 'list', 'model': 'res.partner',
+            'inherit_id': self.env.ref('base.view_partner_tree').id, 'mode': 'extension',
+            'arch': '<data><xpath expr="//field[@name=\'email\']" position="after">'
+                    '<field name="ref"/></xpath></data>',
+        })
+        log = self.env['chatter.log.model'].search([('model_id.model', '=', 'res.partner')])
+        count = len(log.message_ids)
+        view.write({'arch': view.arch_db})
+        view.write({'arch_updated': True})
+        log.invalidate_recordset()
+        self.assertEqual(len(log.message_ids), count)
+        view.write({'priority': 99})
+        log.invalidate_recordset()
+        body = log.message_ids.sorted('id')[-1].body
+        self.assertIn('16 → 99', body)
+        self.assertIn('via server code', body)

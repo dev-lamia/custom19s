@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Odoo | 19 |
-| Version | 19.0.9.0.0 |
+| Version | 19.0.11.0.0 |
 | Technical addon name | `chatter_log` (was `global_system_audit`) |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-11-30 |
@@ -160,3 +160,32 @@ Limits: only changes through the Odoo ORM are captured (not direct SQL or module
 file edits; module install/upgrade is ignored on purpose). Studio report changes are
 matched to a model by report template name; unmatched ones go to General. The log is
 an internal record, not a tamper-proof audit trail.
+
+## 19.0.10.0.0 — Report name and previous / new code
+
+Documentation updated: 2026-12-01.
+
+Customization Log notes (Settings administrators and Chatter Log Readers only) now show:
+- **Which report or view**: "Report: Quotation / Order (sale.report_saleorder)" or
+  "View: List view of Contact".
+- **Readable summary**: e.g. "Report Label Changed: Access Rights → Permissions",
+  "Field Added: Customer No.".
+- **Previous → new code** as a diff (`-` removed line, `+` added line) for: view
+  architecture (the Studio XML), the effective report template, server action Python
+  code, domains, contexts, field compute/depends/related, report file name and help.
+- **Attachments**: full previous and new code files (`..._previous.xml`, `..._new.xml`),
+  also when the diff is longer than 150 lines and is cut in the note.
+
+Form chatter shows the summary and the report/view name only, with a pointer to the
+Customization Log. Code can contain secrets (for example keys in server actions) and
+form chatter is readable by everyone who can open the record.
+
+## 19.0.11.0.0 — Clear customization notes
+
+Documentation updated: 2026-12-02. A customization note now always answers which view
+or report (with technical ID), what changed (summary, property values, and in the
+Customization Log the previous/new code), and who and how ("By Administrator (admin) via
+Studio"). Saves that change nothing are no longer posted.
+
+Old vague notes from earlier versions can be removed in `odoo shell`:
+`env['mail.message'].search([('model', '=', 'chatter.log.model'), ('body', 'ilike', 'View Updated:</strong>')]).unlink(); env.cr.commit()`

@@ -11,6 +11,7 @@ from odoo.tools import html2plaintext
 
 from .view_diff import semantic_changes
 from .report_diff import report_changes
+from .code_diff import diff as code_diff, pretty as code_pretty
 from lxml import etree
 
 _logger = logging.getLogger(__name__)
@@ -41,6 +42,14 @@ TECH_VALUE_TYPES = {'char', 'boolean', 'selection', 'integer', 'many2one', 'many
                     'reference'}
 TECH_HIDDEN_PARTS = ('domain', 'code', 'context', 'expr', 'arch', 'compute', 'depends',
                      'help', 'xml', 'key', 'binding', 'filter')
+# Code-like customization fields: shown as previous/new code in the
+# Customization Log only (never in business record chatter).
+CODE_FIELD_NAMES = {'arch_db', 'code', 'compute', 'depends', 'related', 'domain',
+                    'domain_force', 'context', 'filter_domain', 'filter_pre_domain',
+                    'print_report_name', 'attachment', 'help'}
+# Bookkeeping fields Odoo updates on every view save; never a change by itself.
+VIEW_NOISE_FIELDS = {'arch', 'arch_prev', 'arch_blob', 'arch_updated', 'arch_fs', 'arch_base',
+                     'model_data_id', 'xml_id'}
 TECHNICAL_PREFIXES = ('ir.', 'base.automation', 'res.users', 'res.groups',
                       'res.config', 'res.company', 'studio.')
 
@@ -114,8 +123,8 @@ class Base(models.AbstractModel):
         return result
 
     def _global_audit_emit(self, operation, changes, record_id, record_name, actor,
-                           view_notes=None, affected_model=None):
-        if not changes and operation == 'write' and not view_notes:
+                           view_notes=None, affected_model=None, code_changes=None):
+        if not changes and operation == 'write' and not view_notes and not code_changes:
             return
         details = json.dumps(changes, default=str, ensure_ascii=False, indent=2)
         # Central logging is deliberately fail-closed for successful captured operations.
@@ -152,46 +161,191 @@ class Base(models.AbstractModel):
                 lines.append(Markup('<li>%s: changed</li>') % label)
         # Compact internal note; never expose raw view architecture.
         if self._name == 'ir.ui.view':
-            lines = [Markup('<p><strong>%s:</strong> %s</p>') % (heading, detail)
-                     for heading, detail in (view_notes or [])]
+            # On creation the XML summary says it all; field values are noise.
+            field_lines = list(lines) if operation != 'create' else []
+            note_lines = [Markup('<p><strong>%s:</strong> %s</p>') % (heading, detail)
+                          for heading, detail in (view_notes or [])]
+            arch_changed = any((old or '') != (new or '') for _label, old, new in (code_changes or []))
+            if operation == 'write' and not note_lines and not field_lines and not arch_changed:
+                return  # saved without any real change
             view_label = self._global_audit_view_label(record_name)
-            if not lines:
-                lines = [Markup('<p><strong>%s:</strong> %s</p>') % (title, view_label)]
-            elif view_label != record_name:
-                lines.insert(0, Markup('<p><strong>%s:</strong> %s</p>') % (_('View'), view_label))
-            body = Markup('').join(lines)
+            identity = self._global_audit_view_identity()
+            header = [Markup('<p><strong>%s:</strong> %s%s</p>') % (
+                _('View'), view_label, Markup(' (%s)') % identity if identity else '')]
+            report = self._global_audit_report_record() if self._global_audit_is_report() else None
+            if report:
+                header.insert(0, Markup('<p><strong>%s:</strong> %s (%s)</p>') % (
+                    _('Report'), report.name, report.report_name))
+            if not note_lines and not field_lines:
+                note_lines = [Markup('<p><strong>%s</strong></p>') % (
+                    {'create': _('View Created'), 'unlink': _('View Deleted'),
+                     'archive': _('View Archived'), 'unarchive': _('View Unarchived')}.get(
+                        operation, _('View XML Changed')))]
+            body = Markup('').join(header + note_lines)
+            if field_lines:
+                body += Markup('<ul>') + Markup('').join(field_lines) + Markup('</ul>')
         else:
             body = Markup('<p><strong>%s</strong>%s</p>') % (
                 title, (' — ' + record_name) if self._name.startswith(TECHNICAL_PREFIXES) else '')
             if lines:
                 body += Markup('<ul>') + Markup('').join(lines) + Markup('</ul>')
         target = self if operation != 'unlink' and self._global_audit_has_chatter() else None
-        targets = []
+        targets = []  # (chatter record, include code)
+        customization_log = None
         if self._name in CUSTOMIZATION_MODELS:
-            target = self._global_audit_studio_target(actor)
-            if target:
-                targets.append(target.with_user(actor))
             if affected_model is not None:
                 customization_log = self._global_audit_customization_log(affected_model)
-                if customization_log:
-                    targets.append(customization_log)
+            target = self._global_audit_studio_target(actor)
+            if target:
+                targets.append((target.with_user(actor), False))
+            if customization_log:
+                targets.append((customization_log, True))
         elif self._name.startswith(TECHNICAL_PREFIXES):
             target = None
         elif target:
-            targets.append(target.with_user(actor))
+            targets.append((target.with_user(actor), False))
         if self._name == 'ir.ui.view' and operation != 'unlink' and self._global_audit_is_report():
             if not view_notes or self._global_audit_is_backup():
                 return
-        if not (lines or operation != 'write'):
+        code_changes = [change for change in (code_changes or []) if change[1] != change[2]]
+        if not (lines or code_changes or operation != 'write'):
             return
-        for chatter in targets:
+        if self._name in CUSTOMIZATION_MODELS:
+            body += Markup('<p><em>%s</em></p>') % self._global_audit_source_line(actor)
+        for chatter, with_code in targets:
+            note = body
+            if code_changes and with_code:
+                note += self._global_audit_code_body(code_changes)
+            elif code_changes and customization_log:
+                note += Markup('<p><em>%s</em></p>') % _(
+                    'Previous and new code: see the Customization Log of this model.')
             try:
                 with self.env.cr.savepoint():
-                    chatter.with_context(_global_audit_internal=True)._message_log(
-                        body=body, author_id=actor.partner_id.id)
+                    message = chatter.with_context(_global_audit_internal=True)._message_log(
+                        body=note, author_id=actor.partner_id.id)
+                    if code_changes and with_code:
+                        self._global_audit_attach_code(message, chatter, code_changes, record_name)
             except Exception:
                 _logger.warning('Chatter note failed for %s:%s', self._name, record_id,
                                 exc_info=True)
+
+    def _global_audit_view_identity(self):
+        """Technical ID of a view (e.g. quality_control.quality_check_view_tree)."""
+        if self._name != 'ir.ui.view' or len(self) != 1 or not self.exists():
+            return ''
+        try:
+            return self.sudo().get_external_id().get(self.id) or self.sudo().key or ''
+        except Exception:
+            return ''
+
+    @api.model
+    def _global_audit_source_line(self, actor):
+        """Who and how: 'By Administrator (admin) via Studio · /web_studio/edit_view'."""
+        who = '%s (%s)' % (actor.name, actor.login) if actor.login else actor.name
+        how, where = self._global_audit_source()
+        text = _('By %(who)s via %(how)s', who=who, how=how)
+        return '%s · %s' % (text, where) if where else text
+
+    @api.model
+    def _global_audit_source(self):
+        if self.env.context.get('import_file'):
+            return _('Import'), ''
+        try:
+            if not request or not request.httprequest:
+                return _('server code (script, scheduled action or automation)'), ''
+        except RuntimeError:
+            return _('server code (script, scheduled action or automation)'), ''
+        http = request.httprequest
+        path = http.path or ''
+        referer = urlsplit(http.headers.get('Referer', '')).path
+        if (http.headers.get('X-Chatter-Studio') == '1' or path.startswith('/web_studio')
+                or 'studio' in referer):
+            return _('Studio'), path
+        if path.startswith('/web/dataset/call_kw') or path.startswith('/json/'):
+            method = path.rstrip('/').rsplit('/', 1)[-1]
+            return _('the web client'), '%s · %s' % (referer or '-', method)
+        return _('a web request'), path
+
+    @api.model
+    def _global_audit_code_body(self, code_changes):
+        parts = []
+        for label, old, new in code_changes:
+            text, cut = code_diff(old, new)
+            if not text:
+                continue
+            parts.append(Markup('<p><strong>%s</strong> (%s)</p>') % (
+                label, _('previous → new, lines starting with - were removed and + were added')))
+            parts.append(Markup('<pre>%s</pre>') % text)
+            if cut:
+                parts.append(Markup('<p><em>%s</em></p>') % _(
+                    '%s more lines: see the attached previous and new code.', cut))
+        return Markup('').join(parts)
+
+    def _global_audit_attach_code(self, message, chatter, code_changes, record_name):
+        """Attach the full previous and new code to the Customization Log note."""
+        base = re.sub(r'[^\w.-]+', '_', record_name or self._name).strip('_')[:60] or 'code'
+        attachments = self.env['ir.attachment'].sudo()
+        for label, old, new in code_changes:
+            is_xml = (old or new or '').lstrip().startswith('<')
+            suffix = re.sub(r'[^\w]+', '_', label).strip('_').lower()
+            for kind, value in (('previous', old), ('new', new)):
+                if not value:
+                    continue
+                attachments |= attachments.create({
+                    'name': '%s_%s_%s.%s' % (base, suffix, kind, 'xml' if is_xml else 'txt'),
+                    'raw': code_pretty(value).encode(),
+                    'mimetype': 'text/plain',
+                    'res_model': chatter._name, 'res_id': chatter.id,
+                })
+        if attachments and message:
+            message.sudo().attachment_ids = [(6, 0, (message.sudo().attachment_ids | attachments).ids)]
+
+    def _global_audit_code_snapshot(self, names):
+        """Code-like values (architecture, Python code, domains) of a customization."""
+        if self._name not in CUSTOMIZATION_MODELS or len(self) != 1:
+            return {}
+        result = {}
+        wanted = {'arch_db' if name in ('arch', 'arch_base', 'arch_db') else name for name in names}
+        record = self.sudo()
+        for name in wanted:
+            field = self._fields.get(name)
+            if (not field or not field.store or field.type not in ('text', 'char', 'html')
+                    or not (name in CODE_FIELD_NAMES
+                            or any(part in name for part in TECH_HIDDEN_PARTS))):
+                continue
+            try:
+                result[name] = str(record[name] or '')
+            except Exception:
+                continue
+        return result
+
+    def _global_audit_code_changes(self, before, after, report_before=None, report_after=None):
+        changes = []
+        for name in sorted(set(before) | set(after)):
+            old, new = before.get(name, ''), after.get(name, '')
+            if old != new:
+                field = self._fields.get(name)
+                label = _('View Architecture') if name == 'arch_db' else (field.string or name)
+                changes.append((label, old, new))
+        if report_before and report_after and report_before[0] != report_after[0]:
+            changes.append((_('Report Template'), report_before[0], report_after[0]))
+        return changes
+
+    def _global_audit_report_record(self):
+        """Report action that prints this QWeb template (Studio report editor)."""
+        if self._name != 'ir.ui.view' or len(self) != 1 or not self.exists():
+            return None
+        keys, view, seen = set(), self, set()
+        while view and view.id not in seen:
+            seen.add(view.id)
+            if view.key:
+                keys.add(view.key)
+            view = view.inherit_id
+        keys |= {key[:-len('_document')] for key in keys if key.endswith('_document')}
+        if not keys:
+            return None
+        return self.env['ir.actions.report'].sudo().search(
+            [('report_name', 'in', sorted(keys))], limit=1) or None
 
     @api.model
     def _global_audit_field_type_label(self, ttype):
@@ -255,10 +409,7 @@ class Base(models.AbstractModel):
         if name == 'ir.ui.view':
             if self.type != 'qweb':
                 return self.model or ''
-            keys = {key for key in (self.key, self.inherit_id.key) if key}
-            keys |= {key[:-len('_document')] for key in keys if key.endswith('_document')}
-            report = self.env['ir.actions.report'].sudo().search(
-                [('report_name', 'in', list(keys))], limit=1) if keys else None
+            report = self._global_audit_report_record()
             if report:
                 return report.model
             return '' if self._global_audit_in_studio() else None
@@ -485,7 +636,11 @@ class Base(models.AbstractModel):
                 }, record.id, str(snapshot.get('name') or '%s #%s' % (record._name, record.id)), actor,
                     view_notes=(record._global_audit_report_notes(report_before.get(index))
                                 if record._global_audit_is_report() else record._global_audit_view_notes('')),
-                    affected_model=record._global_audit_safe_affected_model())
+                    affected_model=record._global_audit_safe_affected_model(),
+                    code_changes=record._global_audit_code_changes(
+                        {}, record._global_audit_code_snapshot(vals),
+                        report_before.get(index),
+                        record._global_audit_report_snapshot() if record._global_audit_is_report() else None))
         return records
 
     def write(self, vals):
@@ -503,6 +658,8 @@ class Base(models.AbstractModel):
                           if self._name == 'ir.ui.view' else {})
         report_before = ({r.id: r._global_audit_report_snapshot() for r in self
                           if r._global_audit_is_report()} if self._name == 'ir.ui.view' else {})
+        code_before = ({r.id: r._global_audit_code_snapshot(vals) for r in self}
+                       if self._name in CUSTOMIZATION_MODELS else {})
         if self._name == 'ir.ui.view':
             outer_ids = tuple(set(self.env.context.get('_global_audit_view_ids') or ()) | set(self.ids))
             result = super(Base, self.with_context(_global_audit_view_ids=outer_ids)).write(vals)
@@ -517,22 +674,29 @@ class Base(models.AbstractModel):
                 if self._name == 'ir.ui.view' and name in ('arch', 'arch_db'):
                     changes[name] = {'note': 'View architecture changed'}
             if self._name == 'ir.ui.view':
+                for key in VIEW_NOISE_FIELDS:
+                    changes.pop(key, None)
                 if previous_views.get(record.id) == record.arch_db:
-                    for key in ('arch', 'arch_db', 'arch_prev', 'arch_blob'):
-                        changes.pop(key, None)
+                    changes.pop('arch_db', None)
                 else:
                     changes['arch_db'] = {'note': 'View architecture changed'}
             operation = 'write'
             if 'active' in changes and changes['active'].get('old') != changes['active'].get('new'):
                 operation = 'unarchive' if new['active'] else 'archive'
-            if not changes and self._name != 'ir.ui.view':
+            code_changes = record._global_audit_code_changes(
+                code_before.get(record.id, {}), record._global_audit_code_snapshot(vals),
+                report_before.get(record.id),
+                record._global_audit_report_snapshot() if record.id in report_before else None,
+            ) if self._name in CUSTOMIZATION_MODELS else []
+            if not changes and not code_changes:
                 continue
             record._global_audit_emit(operation, changes, record.id,
                                       str(record.display_name or '%s #%s' % (record._name, record.id)), actor,
                                       view_notes=(record._global_audit_report_notes(report_before.get(record.id))
                                                   if record._global_audit_is_report() else
                                                   record._global_audit_view_notes(previous_views.get(record.id))),
-                                      affected_model=record._global_audit_safe_affected_model())
+                                      affected_model=record._global_audit_safe_affected_model(),
+                                      code_changes=code_changes)
         return result
 
     def unlink(self):
@@ -541,9 +705,12 @@ class Base(models.AbstractModel):
         actor = self.env.user
         snapshots = [(r.id, r._global_audit_snapshot(r._fields)) for r in self]
         affected = {r.id: r._global_audit_safe_affected_model() for r in self}
+        code_before = ({r.id: r._global_audit_code_changes(r._global_audit_code_snapshot(r._fields), {})
+                        for r in self} if self._name in CUSTOMIZATION_MODELS else {})
         result = super().unlink()
         for record_id, old in snapshots:
             self._global_audit_emit('unlink', {k: {'old': v} for k, v in old.items()},
                                     record_id, str(old.get('name') or '%s #%s' % (self._name, record_id)), actor,
-                                    affected_model=affected.get(record_id))
+                                    affected_model=affected.get(record_id),
+                                    code_changes=code_before.get(record_id))
         return result

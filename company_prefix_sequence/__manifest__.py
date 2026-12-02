@@ -1,0 +1,23 @@
+{
+    'name': 'Tam Company Prefix Global Sequence',
+    'version': '19.0.4.0.0',
+    'summary': 'Company prefix with MM/YY and global yearly-reset sequence for Sale, Purchase, Pre-Sale Review and Purchase Requisition',
+    'category': 'Customizations',
+    'author': 'Softeko_Lamia',
+    'depends': ['base', 'account', 'sale', 'purchase', 'purchase_stock', 'pre_sale_v2_custom_approval', 'tam_purchase_requisition'],
+    'data': [
+        'security/ir.model.access.csv',
+        'data/sequence_data.xml',
+        'data/purchase_history_sync.xml',
+        'views/res_company_views.xml',
+        'views/sale_order_views.xml',
+        'views/purchase_order_views.xml',
+        'views/stock_picking_views.xml',
+        'views/presale_review_views.xml',
+        'views/purchase_requisition_views.xml',
+    ],
+    'installable': True,
+    'auto_install': False,
+    'license': 'LGPL-3',
+    'post_init_hook': 'post_init_hook',
+}

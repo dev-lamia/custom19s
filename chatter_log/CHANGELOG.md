@@ -1,5 +1,21 @@
 # Changelog
 
+## [19.0.11.0.0] - 2026-12-02
+
+- [Fixed] Saving a view with identical XML (Studio and modules do this) no longer posts a vague "View Updated: List view of …" note. Odoo's bookkeeping fields (`arch_updated`, `arch_prev`, `arch_fs`, …) are ignored.
+- [Fixed] Real view property changes are shown, e.g. "View Name: a → b", "Sequence: 16 → 99", groups, active.
+- [Added] Every customization note ends with who and how: "By Administrator (admin) via Studio · /web_studio/edit_view", "via the web client · <screen> · write", "via Import" or "via server code (script, scheduled action or automation)".
+- [Added] View notes show the view's technical ID, e.g. "List view of Quality Check (quality_control.quality_check_view_tree)". XML-only changes that cannot be classified are titled "View XML Changed", with the diff in the Customization Log.
+- [Test] 15/15 tests pass on Odoo 19 Community.
+
+## [19.0.10.0.0] - 2026-12-01
+
+- [Added] Report changes name the report: "Report: Quotation / Order (sale.report_saleorder)". Found through the template inheritance chain, including `_document` templates.
+- [Added] Customization Log notes show previous → new code as a line diff: view architecture (the Studio XML), the effective report template, Python code, domains, contexts, compute/depends/related, print file name and help. Diffs longer than 150 lines are cut; the full previous and new code is always attached as files.
+- [Changed] Form chatter keeps the readable summary and the report/view name, and points to the Customization Log for code, because form chatter is visible to every user who can open that record.
+- [Fixed] Code-only changes (e.g. editing only a server action's Python code) are no longer skipped.
+- [Test] 14/14 tests pass on Odoo 19 Community, including report and server action code diffs.
+
 ## [19.0.9.0.0] - 2026-11-30
 
 - [Added] Customization Log: one record per model (`chatter.log.model`) whose chatter receives every customization of that model — views, fields, field selections, menus, window actions, reports, server actions, automations, access rights and record rules — whether made from a form, a list or kanban, Studio, or Settings > Technical.

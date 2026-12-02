@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Display the original Q reference on reset-to-quotation form views.
+         This does NOT modify the stored sale.order.name / SO sequence. -->
+    <record id="view_order_form_quotation_reference_header" model="ir.ui.view">
+        <field name="name">sale.order.form.quotation.reference.header</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority" eval="90"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@class='oe_title']/h1/field[@name='name']"
+                   position="replace">
+                <field name="quotation_reference"
+                       readonly="1"
+                       invisible="state not in ['draft', 'sent'] or not quotation_reference"/>
+                <field name="name"
+                       readonly="1"
+                       invisible="state in ['draft', 'sent'] and quotation_reference"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_tree_quotation_reference" model="ir.ui.view">
+        <field name="name">sale.order.list.quotation.reference</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="quotation_reference" string="Quotation" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

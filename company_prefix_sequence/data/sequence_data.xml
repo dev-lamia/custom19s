@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_sale_quotation_global_yearly" model="ir.sequence">
+            <field name="name">Sale Quotation Global Sequence (Yearly Reset)</field>
+            <field name="code">sale.order.quotation.global.yearly</field>
+            <field name="prefix"></field>
+            <field name="suffix"></field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_sale_order_global_yearly" model="ir.sequence">
+            <field name="name">Sale Order Global Sequence (Yearly Reset)</field>
+            <field name="code">sale.order.confirmed.global.yearly</field>
+            <field name="prefix"></field>
+            <field name="suffix"></field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_purchase_rfq_global_yearly" model="ir.sequence">
+            <field name="name">Purchase RFQ Global Sequence (Yearly Reset)</field>
+            <field name="code">purchase.order.rfq.global.yearly</field>
+            <field name="prefix"></field>
+            <field name="suffix"></field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_purchase_order_global_yearly" model="ir.sequence">
+            <field name="name">Purchase Order Global Sequence (Yearly Reset)</field>
+            <field name="code">purchase.order.confirmed.global.yearly</field>
+            <field name="prefix"></field>
+            <field name="suffix"></field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_presale_review_global_yearly" model="ir.sequence">
+            <field name="name">Pre-Sale Review Global Sequence (Yearly Reset)</field>
+            <field name="code">presale.v2.approval.request.global.yearly</field>
+            <field name="prefix"></field>
+            <field name="suffix"></field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_tam_purchase_requisition_global_yearly" model="ir.sequence">
+            <field name="name">Purchase Requisition Global Sequence (Yearly Reset)</field>
+            <field name="code">tam.purchase.requisition.global.yearly</field>
+            <field name="prefix"></field>
+            <field name="suffix"></field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_customer_invoice_global_yearly" model="ir.sequence">
+            <field name="name">Customer Invoice Global Sequence (Yearly Reset)</field>
+            <field name="code">account.move.customer.invoice.global.yearly</field>
+            <field name="prefix"></field>
+            <field name="suffix"></field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

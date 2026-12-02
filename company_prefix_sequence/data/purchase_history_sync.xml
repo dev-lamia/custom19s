@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Runs on install and module upgrade.
+        1) Clears quote-prefixed RFQ values created by old backfill logic.
+        2) Recovers RFQs only from exact, clean historical R-references.
+        3) Clears RFQ values from imported POxx-xxx migrated orders.
+        4) Never guesses a missing historical RFQ from sequence position.
+        5) Keeps receipt Source Document equal to the confirmed PO number.
+    -->
+    <function
+        model="purchase.order"
+        name="_sync_legacy_purchase_history"
+    />
+</odoo>

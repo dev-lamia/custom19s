@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_prefix" model="ir.ui.view">
+        <field name="name">res.company.form.prefix</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field
+                    name="sequence_prefix"
+                    placeholder="e.g. TG, TH, TA, TT"
+                    string="Document Prefix"
+                    help="Used in Sale Order reference: PREFIX/MM/YY-00001"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
