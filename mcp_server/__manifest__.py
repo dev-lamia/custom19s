@@ -88,7 +88,7 @@ the module's legacy XML-RPC endpoints remain available for programmatic/RPC acce
         ],
     },
     "installable": True,
-    "application": True,
+    "application": False,
     "auto_install": False,
     "license": "OPL-1",
 }
