@@ -9,8 +9,7 @@ class ResUsers(models.Model):
         default=True,
         help=(
             "When enabled, form changes are not saved silently; you must save "
-            "explicitly. Works only when 'Disable Form Auto Save' is also "
-            "enabled in Settings."
+            "explicitly."
         ),
     )
 
@@ -24,10 +23,4 @@ class ResUsers(models.Model):
 
     @api.model
     def get_disable_form_autosave(self):
-        value = (
-            self.env["ir.config_parameter"]
-            .sudo()
-            .get_param("disable_form_autosave.enabled", "False")
-        )
-        global_enabled = str(value).strip().lower() in {"true", "1", "yes", "on"}
-        return global_enabled and bool(self.env.user.sudo().disable_form_autosave_pref)
+        return bool(self.env.user.sudo().disable_form_autosave_pref)
