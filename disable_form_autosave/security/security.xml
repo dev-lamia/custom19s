@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <!-- No custom security groups are required. The setting is available through
-         the standard System Settings access rules. -->
-</odoo>
