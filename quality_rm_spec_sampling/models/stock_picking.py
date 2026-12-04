@@ -85,7 +85,7 @@ class StockPicking(models.Model):
                 checks |= check
         return checks
 
-    @api.depends('picking_type_id.code', 'state',
+    @api.depends('picking_type_id.rm_qc_inspect', 'state',
                  'move_ids.state', 'move_ids.product_id.rm_qc_required',
                  'move_ids.move_line_ids.lot_id', 'move_ids.move_line_ids.lot_name',
                  'move_ids.move_line_ids.quantity',
@@ -93,7 +93,7 @@ class StockPicking(models.Model):
                  'rm_qc_check_ids.rm_qc_specification_id')
     def _compute_rm_qc_state(self):
         for picking in self:
-            if picking.picking_type_id.code != 'incoming' or picking.state == 'cancel':
+            if not picking.picking_type_id.rm_qc_inspect or picking.state == 'cancel':
                 picking.rm_qc_state = 'none'
                 continue
             rows = picking._rm_qc_expected_rows()
@@ -156,8 +156,11 @@ class StockPicking(models.Model):
             raise UserError(_('The standard Pass - Fail Quality test type is missing.'))
         Specification = self.env['rm.qc.specification']
         for picking in self:
-            if picking.picking_type_id.code != 'incoming':
-                raise UserError(_('RM QC checks can only be generated from incoming receipts.'))
+            if not picking.picking_type_id.rm_qc_inspect:
+                raise UserError(_(
+                    'RM QC is not done on "%s". Tick "RM QC Inspection" on the operation '
+                    'type where QC happens (Inventory > Configuration > Operation Types).')
+                    % picking.picking_type_id.display_name)
             picking._rm_qc_assign_typed_lots()
             rows, missing = [], []
             untracked = picking.move_ids.filtered(
@@ -261,6 +264,27 @@ class StockPicking(models.Model):
             'context': {'default_rm_qc_scope': 'incoming'},
         }
 
+    def _rm_qc_needs_inspection(self):
+        """True while a QC-required product of this receipt has no finished
+        RM inspection (Pass / Fail) yet."""
+        self.ensure_one()
+        if not self.picking_type_id.rm_qc_inspect:
+            return False
+        rows = self._rm_qc_expected_rows()
+        if not rows:
+            return False
+        checks = self._rm_qc_relevant_checks()
+        return len(checks) < len(rows) or any(
+            c.quality_state not in ('pass', 'fail') for c in checks)
+
+    def check_quality(self):
+        """Odoo's "Quality Checks" button: for QC-required products it opens
+        the RM inspection (readings + Pass / Fail) instead of the popup."""
+        to_inspect = self.filtered(lambda p: p._rm_qc_needs_inspection())
+        if to_inspect:
+            return to_inspect[:1].action_rm_qc_create_checks()
+        return super().check_quality()
+
     def action_rm_qc_create_checks(self):
         """QC Inspection button: works on any receipt, including Done ones."""
         self._rm_qc_ensure_checks()
@@ -324,14 +348,24 @@ class StockPicking(models.Model):
                     or self._rm_qc_failure_point(check).failure_location_ids[:1])
         if not location:
             return False
+        if check.move_line_id and check.failure_location_id:
+            # Odoo's own Fail popup already split off the failed quantity
+            # and sent it to the Failure Location: nothing more to move.
+            return True
         lot_names = set(check.lot_ids.mapped('name'))
-        lines = self.move_line_ids.filtered(
-            lambda ml: ml.product_id == check.product_id and ml.quantity > 0
-            and (not lot_names or (ml.lot_id.name or ml.lot_name) in lot_names))
-        if not lines and check.move_line_id and check.move_line_id.picking_id == self:
+        if check.move_line_id and check.move_line_id.picking_id == self:
+            # A per-line check only decides for its own line.
             lines = check.move_line_id
+        else:
+            lines = self.move_line_ids.filtered(
+                lambda ml: ml.product_id == check.product_id and ml.quantity > 0
+                and (not lot_names or (ml.lot_id.name or ml.lot_name) in lot_names))
+            # Lines another check passed (e.g. the good part of a split lot) stay.
+            passed = self.rm_qc_check_ids.filtered(
+                lambda c: c.quality_state == 'pass' and c.move_line_id).move_line_id
+            lines -= passed
         if not lines:
-            return False
+            return bool(check.failure_location_id)
         to_move = lines.filtered(lambda ml: ml.location_dest_id != location)
         if to_move:
             self._rm_qc_move_lines_to_location(to_move, location)
@@ -379,7 +413,7 @@ class StockPicking(models.Model):
         if self.env.context.get('rm_qc_skip_validation_gate'):
             return super().button_validate()
         receipts = self.filtered(
-            lambda p: p.picking_type_id.code == 'incoming' and p._rm_qc_expected_rows())
+            lambda p: p.picking_type_id.rm_qc_inspect and p._rm_qc_expected_rows())
         if receipts:
             # 1) Failed lots go to the Control Point's Failure Location
             #    (e.g. WH/Quarantine), exactly like Odoo's own Fail popup.

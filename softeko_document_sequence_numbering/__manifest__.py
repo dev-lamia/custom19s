@@ -1,6 +1,6 @@
 {
     "name": "Document Sequence Numbering",
-    "version": "20.0.6.0.0",
+    "version": "20.0.6.1.0",
     "summary": "Custom number sequences per customer, document type or condition for quotations, sales orders, invoices, purchase orders, transfers and manufacturing orders",
     "author": "Softeko",
     "maintainer": "Softeko",

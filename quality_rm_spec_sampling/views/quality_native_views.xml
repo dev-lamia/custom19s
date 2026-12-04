@@ -10,6 +10,14 @@
     <field name="model">quality.check</field>
     <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
     <field name="arch" type="xml">
+      <xpath expr="//header/button[@name='do_fail'][1]" position="attributes">
+        <attribute name="invisible">quality_state != 'none' or rm_qc_specification_id</attribute>
+      </xpath>
+      <xpath expr="//header/button[@name='do_fail'][1]" position="after">
+        <button name="action_rm_qc_fail" type="object" string="Fail" class="btn-primary"
+                data-hotkey="w"
+                invisible="quality_state != 'none' or not rm_qc_specification_id"/>
+      </xpath>
       <xpath expr="//header" position="inside">
         <field name="rm_qc_product_required" invisible="1"/>
         <button name="action_rm_qc_load_specification" type="object" string="Load QC Tests"
@@ -108,6 +116,18 @@
                 class="oe_stat_button" icon="fa-list-alt">
           <field name="rm_qc_specification_count" widget="statinfo" string="QC Standards"/>
         </button>
+      </xpath>
+    </field>
+  </record>
+
+  <!-- Operation type: where RM QC happens -->
+  <record id="view_picking_type_form_rm_qc" model="ir.ui.view">
+    <field name="name">stock.picking.type.form.rm.qc</field>
+    <field name="model">stock.picking.type</field>
+    <field name="inherit_id" ref="stock.view_picking_type_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='code']" position="after">
+        <field name="rm_qc_inspect" invisible="code not in ('incoming', 'internal')"/>
       </xpath>
     </field>
   </record>

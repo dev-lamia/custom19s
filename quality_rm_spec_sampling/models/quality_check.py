@@ -255,6 +255,20 @@ class QualityCheck(models.Model):
             self._rm_qc_try_auto_pass()
         return result
 
+    def action_rm_qc_fail(self):
+        """Fail button of the RM inspection. On a receipt line it opens Odoo's
+        own failure popup (failed quantity + Failure Location), so part of a
+        lot can be failed; otherwise it fails the whole check."""
+        self.ensure_one()
+        if (self.picking_id and self.move_line_id and self.quality_state == 'none'
+                and 'quality.check.wizard' in self.env):
+            wizard = self.env['quality.check.wizard'].create({
+                'check_ids': [fields.Command.set(self.ids)],
+                'current_check_id': self.id,
+            })
+            return wizard.do_fail()
+        return self.do_fail()
+
     def do_pass(self):
         self._rm_qc_verify_before_pass()
         return super().do_pass()

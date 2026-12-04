@@ -6,6 +6,7 @@ from . import quality_point
 from . import purchase_request_compat
 from . import purchase_order
 from . import stock_picking
+from . import stock_picking_type
 from . import consumable
 from . import mrp_production
 from . import menu_integration

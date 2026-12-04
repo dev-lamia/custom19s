@@ -1,3 +1,19 @@
+## [19.0.1.0.31] - 2026-12-04
+
+### Added
+- **Choose the step where RM QC happens.** New *RM QC Inspection* tick on Operation Types (default: Receipts). For "receive to WH/Input first, inspect later", untick it on *Receipts* and tick it on *Storage* (2-step reception). The Quality Checks button, the inspection, the validation rule and the Pending RM QC list then work on that step: passed quantities go on to WH/Stock, failed quantities go to the Control Point's Failure Location.
+
+## [19.0.1.0.30] - 2026-12-04
+
+### Changed
+- **One button on receipts: "Quality Checks".** The separate *QC Inspection* button is gone. Odoo's own *Quality Checks* button opens the RM inspection (readings + Pass / Fail) while a QC-required product still needs it, and Odoo's popup otherwise. It is also shown when the RM inspection is pending even if no Control Point check exists.
+- **Fail in the inspection asks how much failed.** On a receipt line, the inspection's *Fail* opens Odoo's own failure popup (Quantity Failed + Failure Location), so part of a lot can go to Quarantine and the rest continues.
+
+## [19.0.1.0.29] - 2026-12-04
+
+### Fixed
+- **Partial fail of one lot sent the good part to Quarantine too.** When Odoo's Fail popup splits a lot (e.g. 500 failed / 500 passed of the same lot), the failed part is already at the Failure Location; validation no longer moves the passed part. Lines whose own check passed are never moved, and a per-line check only decides for its own line.
+
 ## [19.0.1.0.28] - 2026-12-01
 
 ### Fixed
