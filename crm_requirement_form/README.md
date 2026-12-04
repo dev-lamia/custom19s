@@ -49,7 +49,7 @@
 
 ## Overview
 
-This Odoo 19 module extends CRM, Contacts, Requirement Forms, Sales, Products, Purchase, and Inventory to capture customer requirements, define finished-good designs (including bags and rolls), generate or reuse Graphic Design Numbers (GDNs), link confirmed Sale Order Lines to Job Codes, and retain references to related design and production documents.
+This Odoo 19 module extends CRM, Contacts, Requirement Forms, Sales, Products, and Inventory to capture customer requirements, define finished-good designs (including bags and rolls), generate or reuse Graphic Design Numbers (GDNs), link confirmed Sale Order Lines to Job Codes, and retain references to related design and production documents.
 
 Core dependencies from `__manifest__.py`: `crm`, `sale_crm`, `website`, `mail`, `product`, `uom`, `account`, `stock`, `purchase`.
 
@@ -68,7 +68,6 @@ Users commonly work from **Requirement Forms** to submit design/product specific
 | Job Code Configuration | SQL-view-based job reference per Sale Order Line, Sale Orders usage smart button, latest confirmed Sale Order and clickable GDN reference, GDN-sourced Color Details / Print Type, **Bag-only Pouch Details** (read-only Bag Length/Width and editable Side/Bottom Gusset), editable production parameters, Roll-only read-only Roll Details, and **Quality Department → Quality Documents** (independent multi-file upload, no Document Type or REQ/GDN import); One Repeat Size uses separate storage | `models/job_code_configuration.py`, `models/sale_order.py`, `views/gdn_configuration_views.xml` |
 | Customer Ranking | Questionnaire scores, automatic/customer-average ranking, manual ranking field | `models/customer_rating.py`, `views/customer_rating_views.xml` |
 | Product setup | Finished-good types, layer thickness, category type, FG-specific product settings | `models/product_extension.py`, `views/product_template_views.xml` |
-| Purchase / Inventory | Raw-material Item Code handling on Purchase Order confirmation and Item Code history in Inventory Configuration | `models/purchase_order.py`, `views/purchase_item_code_views.xml` |
 | Documents | Sales document synchronization and named product/GDN document groups | `models/documents_sales_sync.py`, `data/documents_sales_sync.xml` |
 | Website | Customer-facing requirement form display and submission with token routes | `controllers/main.py`, `views/website_templates.xml` |
 
@@ -109,7 +108,7 @@ crm_requirement_form/
 │   ├── requirement_form.py, product_specification.py
 │   ├── design_document_line.py, gdn_document_line.py
 │   ├── sale_order.py, job_code_configuration.py
-│   ├── product_extension.py, purchase_order.py, stock_lot.py
+│   ├── product_extension.py, stock_lot.py
 │   └── job_production_process.py, documents_sales_sync.py
 ├── controllers/main.py
 ├── views/                      # CRM, REQ, Sales, GDN, Job Code, inventory, website
@@ -142,7 +141,6 @@ crm_requirement_form/
 | `sale.job.code.configuration` | SQL view keyed to Sale Order Line records | `models/job_code_configuration.py` |
 | `crm.customer.rating` | Customer scoring and ranking | `models/customer_rating.py` |
 | `product.category.type` | Inventory category-type configuration | `models/product_extension.py` |
-| `purchase.item.code` | Stored Item Code history | `models/purchase_order.py` |
 | `crm.job.production.process` | Production-process choices/ordering | `models/job_production_process.py` |
 
 ### Entry points
@@ -151,7 +149,6 @@ crm_requirement_form/
 - **Requirement Forms → Requirement Configuration**: FG Types, Print and Finish, Print Types, Features, Process Sequence and Type of Category (as installed by the views).
 - **Sales → Configuration → GDN Configurations**: inspect the GDN's linked design information and documents.
 - **Sales → Configuration → Job Code Configurations**: view linked production references.
-- **Inventory → Configuration → Item Codes**: browse Item Code history.
 
 The precise visual position of menus may vary if other inherited views or Odoo Studio customizations are installed.
 
@@ -509,7 +506,6 @@ The supplied ZIP defines ACLs in `security/ir.model.access.csv`. Important verif
 | `crm.job.production.process` | `sales_team.group_sale_salesman` | Read, write, create, delete |
 | `product.category.type` | `base.group_user` | Read only |
 | `product.category.type` | `stock.group_stock_manager` | Read, write, create, delete |
-| `purchase.item.code` | `stock.group_stock_manager` | Read only |
 | `crm.requirement.form` / `crm.requirement.specification` | No group in the module CSV | Read, write, create, delete via supplied ACL |
 | Print Type / Print and Finish / FG/Feature/Bag choices | No group in the module CSV | Read, write, create, delete via supplied ACL |
 
@@ -547,7 +543,7 @@ These are **proposed tests**, not executed tests.
 | QA-10 | Confirm a GDN-ready Sale Order | Missing Job Codes are assigned and clickable Job Code link works |
 | QA-11 | Save/change a linked Sale Order Line; inspect related REQ and GDN | Supported fields remain synchronized according to code paths |
 | QA-12 | Test New Job duplicate, Repeat Job source reuse, and unrelated-customer GDN | Correct copy/reuse behavior and customer validation |
-| QA-13 | Test role-limited users against GDN, Job Code, and Item Code menus | Permissions match current ACL configuration |
+| QA-13 | Test role-limited users against GDN and Job Code menus | Permissions match current ACL configuration |
 | QA-14 | Open a Roll GDN then a Bag GDN and compare Dimensions | Roll hides Length, Width and Gusset while showing Coil Width and Cutoff Length; Bag shows Length, Width and Gusset and hides the roll-specific pair; Total Thickness remains visible in both; Quantity and Quantity UOM remain absent from the form |
 | QA-14A | Refresh browser after module upgrade | New backend asset widget loads without OWL error |
 | QA-15 | Open Job Code for `fg_type == 'bag'`, then for `fg_type == 'roll'` | Pouch Details appears only for Bag; Roll Details remains Roll-only |
@@ -589,7 +585,6 @@ Ensure the enclosing directories have traversal (`x`) permission for the Odoo se
 - **Layer thickness missing:** verify `sale.gdn.configuration.source_line_id` links to a Sale Order Line, and its `requirement_specification_id` exists; `layer_N_thickness` is a related field through that relation.
 - **Unexpected GDN-related changes on Sale Order Line:** trace `sale.order.line.write()` → `_sync_linked_requirement_and_gdn()` and check the `skip_sale_line_linked_sync` context.
 - **Website form issues:** inspect `controllers/main.py` token routes and matching templates in `views/website_templates.xml`.
-- **Purchase Item Code issues:** inspect `purchase.order.button_confirm()` and `_generate_requirement_item_codes()` in `models/purchase_order.py`; review older `UPGRADE_NOTE_ITEM_CODE*.txt` as historical context only.
 
 ## New developer quick start
 

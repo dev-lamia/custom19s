@@ -174,15 +174,6 @@ class ResPartner(models.Model):
                 }
         return {}
 
-    def _get_requirement_supplier_initial(self):
-        """Return the fixed supplier prefix used by raw-material Item Codes.
-
-        The current business rule defines Supplier Initial as 02 for all
-        purchase item codes, so no database field is required on res.partner.
-        """
-        self.ensure_one()
-        return '02'
-
     @api.model
     def _is_saudi_country(self, country):
         return bool(country and (country.code == 'SA' or country.name == 'Saudi Arabia'))

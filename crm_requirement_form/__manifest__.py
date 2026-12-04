@@ -2,7 +2,7 @@
     'name': 'CRM Requirement Form',
     'version': '19.0.0.0',
     'category': 'CRM',
-    'summary': 'CRM requirement form with generated customer and REQ IDs',
+    'summary': 'CRM requirement form with generated customerr and REQ IDs',
     'author': 'Softeko_Lamia',
     'depends': ['crm', 'sale_crm', 'website', 'mail', 'product', 'uom', 'account', 'stock', 'purchase'],
     'assets': {
@@ -33,8 +33,6 @@
         'data/requirement_document_type_migration.xml',
         'views/gdn_configuration_views.xml',
         'views/sale_order_views.xml',
-        'views/purchase_order_views.xml',
-        'views/purchase_item_code_views.xml',
         'views/stock_lot_views.xml',
         'views/website_templates.xml',
     ],

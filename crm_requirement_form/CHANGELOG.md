@@ -328,7 +328,7 @@ This is the **actual version string** in the supplied `__manifest__.py` (not a c
 - Requirement Specification ↔ Sale Order Line/GDN synchronization paths and stored GDN snapshot logic.
 - Job Code generation from confirmed Sale Order lines and Job Code SQL view.
 - Sale Order Line `Select GDN` field: dropdown on quotations and clickable GDN record link after confirmation via `gdn_link_many2one` widget.
-- Customer Ranking, Raw Material purchase Item Codes and inventory Item Code history.
+- Customer Ranking.
 
 **Runtime status:** Not tested as part of this documentation update.
 
@@ -360,3 +360,7 @@ For every future ZIP update:
 3. Document **only implemented/verified** changes, exact file/model references, and any tests actually executed.
 4. Mark missing implementation/release dates as **Not verified**.
 5. Preserve all unrelated code and archive entries.
+
+### Removed — 2026-12-04
+
+- Removed Purchase Order Item Code generation, history, menu, and product smart button. Historical upgrade notes are retained. Raw Material Type configuration remains unchanged.

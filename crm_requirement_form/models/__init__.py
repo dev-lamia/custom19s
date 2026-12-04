@@ -13,7 +13,6 @@ from . import job_code_disable_wizard
 from . import job_code_document_line
 from . import job_code_configuration
 from . import stock_lot
-from . import purchase_order
 
 from . import job_production_process
 from . import documents_sales_sync

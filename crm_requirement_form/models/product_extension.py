@@ -110,38 +110,6 @@ class ProductTemplate(models.Model):
             'containing SS or starting with L.'
         ),
     )
-    requirement_item_code_count = fields.Integer(
-        string='Item Codes',
-        compute='_compute_requirement_item_code_count',
-        help='Number of generated Purchase Item Codes for this product.',
-    )
-
-    def _compute_requirement_item_code_count(self):
-        counts = {template_id: 0 for template_id in self.ids}
-        if self.ids:
-            item_codes = self.env['purchase.item.code'].search([
-                ('product_id.product_tmpl_id', 'in', self.ids),
-            ])
-            for item_code in item_codes:
-                template_id = item_code.product_id.product_tmpl_id.id
-                if template_id in counts:
-                    counts[template_id] += 1
-        for product in self:
-            product.requirement_item_code_count = counts.get(product.id, 0)
-
-    def action_open_requirement_item_codes(self):
-        self.ensure_one()
-        action = self.env.ref(
-            'crm_requirement_form.action_purchase_item_code'
-        ).read()[0]
-        action['domain'] = [
-            ('product_id.product_tmpl_id', '=', self.id),
-        ]
-        action['context'] = {
-            'search_default_group_purchase_order': 1,
-        }
-        return action
-
     @api.depends('categ_id', 'categ_id.name')
     def _compute_show_requirement_category_type(self):
         for product in self:
@@ -354,16 +322,6 @@ class ProductTemplate(models.Model):
             return True
         code = self._get_requirement_bag_code() or ''
         return 'SS' in code or code.startswith('L')
-
-
-    def _is_requirement_raw_material(self):
-        self.ensure_one()
-        category = self.categ_id
-        while category:
-            if (category.name or '').strip().casefold() == 'raw materials':
-                return True
-            category = category.parent_id
-        return False
 
 
 class ProductCategoryType(models.Model):
