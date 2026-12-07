@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_permission_manager_root"
+              name="Access Management"
+              action="action_permission_manager_policy"
+              sequence="45"
+              web_icon="softeko_access_management,static/description/icon.png"
+              groups="-base.group_system,softeko_access_management.group_permission_manager_user"/>
+
+    <menuitem id="menu_permission_manager_policy"
+              name="Policies"
+              parent="menu_permission_manager_root"
+              action="action_permission_manager_policy"
+              sequence="10"
+              groups="-base.group_system,softeko_access_management.group_permission_manager_user"/>
+</odoo>

@@ -1,0 +1,712 @@
+<section id="sa-top" style="max-width:1140px; margin:0 auto; padding:8px 16px; color:#00176A">
+
+    <!-- 1. Name and first sentence -->
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:40px 24px 32px; margin:16px 0 52px; text-align:center">
+        <p style="font-size:13px; letter-spacing:1px; color:#00176A; margin:0 0 18px">BY <img src="images/Softeko-Logo-1.png" alt="Softeko" style="height:26px; width:auto; vertical-align:middle; margin-left:6px"/></p>
+        <h1 style="font-size:36px; font-weight:700; color:#00176A; margin:0 0 10px">Access Management</h1>
+        <span style="display:block; width:96px; height:4px; background-color:#3067FF; border-radius:4px; margin:0 auto 16px"></span>
+        <p style="font-size:19px; line-height:1.5; color:#00176A; max-width:760px; margin:0 auto 20px">Decide what each user can see and do in Odoo. Hide menus, buttons and records, or lock actions, from one policy screen.</p>
+        <p style="margin:0"><span style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; font-weight:600; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px">Odoo 19</span><span style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; font-weight:600; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px">Community &amp; Enterprise</span><span style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; font-weight:600; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px">Free &amp; LGPL-3</span><span style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; font-weight:600; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px">No code needed</span></p>
+    </div>
+    <!-- 2. Who uses it -->
+    <div style="margin:0 0 56px">
+    <h2 style="font-size:28px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Who it is for</h2>
+    <span style="display:block; width:64px; height:4px; background-color:#39D9FE; border-radius:4px; margin:0 auto 14px"></span>
+        <div style="background-color:#DFEBF6; border-left-style:solid; border-left-width:5px; border-left-color:#3067FF; border-radius:10px; padding:18px 22px; margin:0 0 18px">
+            <p style="color:#00176A; margin:0 0 10px; line-height:1.6"><b>Without the app:</b> In standard Odoo, access is set with user groups, access rights and record rules.</p>
+            <p style="color:#00176A; margin:0 0 0px; line-height:1.6">Hiding one button, one tab or one menu for one team often needs a developer.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px; border-top:4px solid #3067FF">
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">For administrators</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Set access for users, groups and companies on one screen, without code.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px; border-top:4px solid #3067FF">
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">For team leads</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Show each team only the menus, records and buttons it needs.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px; border-top:4px solid #3067FF">
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">For auditors and trainees</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Give read-only access, or block the login of an account.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 3. How it works -->
+    <div style="margin:0 0 56px">
+    <h2 style="font-size:28px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">How it works</h2>
+    <span style="display:block; width:64px; height:4px; background-color:#39D9FE; border-radius:4px; margin:0 auto 14px"></span>
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#3067FF; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">1</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Create a policy</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Give it a name, for example Sales Team Limits.</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#3067FF; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">2</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Choose who</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Pick users, or a user group, and the companies.</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#3067FF; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">3</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Add rules</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Hide menus, lock actions, make entries required, and more.</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#3067FF; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">4</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Done</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">The users see the change the next time they open Odoo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 4. Overview: features with screens -->
+    <div style="margin:0 0 20px">
+    <h2 style="font-size:28px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Overview</h2>
+    <span style="display:block; width:64px; height:4px; background-color:#39D9FE; border-radius:4px; margin:0 auto 14px"></span>
+    <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 24px; line-height:1.6">Nine areas, one policy. Click a feature to see it in Odoo.</p>
+        <p style="text-align:center; margin:0 0 30px"><a href="#am-who" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Who gets the policy</a><a href="#am-menus" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Menus</a><a href="#am-actions" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Actions on records</a><a href="#am-inputs" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Inputs on forms</a><a href="#am-records" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Which records users see</a><a href="#am-search" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Search options</a><a href="#am-chatter" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Chatter</a><a href="#am-buttons" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Buttons and tabs</a><a href="#am-global" style="display:inline-block; background-color:#FFFFFF; color:#3067FF; border:1px solid #3067FF; border-radius:16px; padding:5px 14px; margin:4px; font-size:14px; font-weight:600; text-decoration:none">Controls for the whole account</a></p>
+    </div>
+    <div id="am-who" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Who gets the policy</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Apply a policy to <b>users</b>, to <b>user groups</b> and to <b>companies</b>. Turn it on or off at any time.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-who-users-tab" data-bs-toggle="pill" href="#am-who-users" role="tab" aria-controls="am-who-users" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Assign to users</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-who-groups-tab" data-bs-toggle="pill" href="#am-who-groups" role="tab" aria-controls="am-who-groups" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Assign by user group</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-who-company-tab" data-bs-toggle="pill" href="#am-who-company" role="tab" aria-controls="am-who-company" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Choose the companies</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-who-onoff-tab" data-bs-toggle="pill" href="#am-who-onoff" role="tab" aria-controls="am-who-onoff" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Turn a policy on or off</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-who-list-tab" data-bs-toggle="pill" href="#am-who-list" role="tab" aria-controls="am-who-list" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">All policies in one list</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-who-users" role="tabpanel" aria-labelledby="am-who-users-tab">
+                        <img src="images/am_users.png" alt="Assign to users: Pick the users the policy applies to" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Pick the users the policy applies to</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-who-groups" role="tabpanel" aria-labelledby="am-who-groups-tab">
+                        <img src="images/am_groups.png" alt="Assign by user group: Every member of the group gets the policy" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Every member of the group gets the policy</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-who-company" role="tabpanel" aria-labelledby="am-who-company-tab">
+                        <img src="images/am_company.png" alt="Choose the companies: Apply in all companies, or only in some" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Apply in all companies, or only in some</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-who-onoff" role="tabpanel" aria-labelledby="am-who-onoff-tab">
+                        <img src="images/am_state.png" alt="Turn a policy on or off: Deactivate a policy without deleting it" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Deactivate a policy without deleting it</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-who-list" role="tabpanel" aria-labelledby="am-who-list-tab">
+                        <img src="images/am_list.png" alt="All policies in one list: Status, users and rule counts per policy" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Status, users and rule counts per policy</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-menus" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Menus</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Hide <b>apps, menus and submenus</b> for the users of a policy. Add a condition to hide them only for some users.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4 order-lg-2">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-menu-effect-tab" data-bs-toggle="pill" href="#am-menu-effect" role="tab" aria-controls="am-menu-effect" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide apps and menus</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-menu-rule-tab" data-bs-toggle="pill" href="#am-menu-rule" role="tab" aria-controls="am-menu-rule" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Pick the menus</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-menu-cond-tab" data-bs-toggle="pill" href="#am-menu-cond" role="tab" aria-controls="am-menu-cond" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide only for some users</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8 order-lg-1">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-menu-effect" role="tabpanel" aria-labelledby="am-menu-effect-tab">
+                        <img src="images/am_menu_effect.png" alt="Hide apps and menus: The Contacts app is gone for the user" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>The Contacts app is gone for the user</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-menu-rule" role="tabpanel" aria-labelledby="am-menu-rule-tab">
+                        <img src="images/am_menu_rule.png" alt="Pick the menus: One line per hidden menu" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>One line per hidden menu</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-menu-cond" role="tabpanel" aria-labelledby="am-menu-cond-tab">
+                        <img src="images/am_menu_cond.png" alt="Hide only for some users: Add a condition on the user" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Add a condition on the user</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-actions" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Actions on records</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Block <b>create, edit, delete, archive, duplicate, import and export</b> per document type. Hide <b>views, reports and actions</b> too.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-act-ops-tab" data-bs-toggle="pill" href="#am-act-ops" role="tab" aria-controls="am-act-ops" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Block create, edit, delete…</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-act-menu-tab" data-bs-toggle="pill" href="#am-act-menu" role="tab" aria-controls="am-act-menu" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Remove Export, Duplicate, Delete</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-act-views-tab" data-bs-toggle="pill" href="#am-act-views" role="tab" aria-controls="am-act-views" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide views</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-act-views-rule-tab" data-bs-toggle="pill" href="#am-act-views-rule" role="tab" aria-controls="am-act-views-rule" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Choose the views</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-act-reports-tab" data-bs-toggle="pill" href="#am-act-reports" role="tab" aria-controls="am-act-reports" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide reports and actions</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-act-whole-tab" data-bs-toggle="pill" href="#am-act-whole" role="tab" aria-controls="am-act-whole" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide a document type or spreadsheet</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-act-ops" role="tabpanel" aria-labelledby="am-act-ops-tab">
+                        <img src="images/am_ops.png" alt="Block create, edit, delete…: Tick the actions the users may not do" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Tick the actions the users may not do</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-act-menu" role="tabpanel" aria-labelledby="am-act-menu-tab">
+                        <img src="images/am_actions_effect.png" alt="Remove Export, Duplicate, Delete: The Actions menu shows only what is allowed" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>The Actions menu shows only what is allowed</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-act-views" role="tabpanel" aria-labelledby="am-act-views-tab">
+                        <img src="images/am_views_effect.png" alt="Hide views: Kanban and Calendar are gone from the view buttons" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Kanban and Calendar are gone from the view buttons</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-act-views-rule" role="tabpanel" aria-labelledby="am-act-views-rule-tab">
+                        <img src="images/am_views_rule.png" alt="Choose the views: Tick the views to hide" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Tick the views to hide</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-act-reports" role="tabpanel" aria-labelledby="am-act-reports-tab">
+                        <img src="images/am_reports.png" alt="Hide reports and actions: Pick reports and actions to hide" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Pick reports and actions to hide</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-act-whole" role="tabpanel" aria-labelledby="am-act-whole-tab">
+                        <img src="images/am_hide_model.png" alt="Hide a document type or spreadsheet: Hide a whole document type, or the spreadsheet option" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Hide a whole document type, or the spreadsheet option</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-inputs" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Inputs on forms</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Make any input on a form <b>hidden, read-only or required</b>. Keep it out of <b>import and export</b>.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4 order-lg-2">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-in-required-tab" data-bs-toggle="pill" href="#am-in-required" role="tab" aria-controls="am-in-required" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Required, with a clear message</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-in-readonly-tab" data-bs-toggle="pill" href="#am-in-readonly" role="tab" aria-controls="am-in-readonly" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Read-only</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-in-rule-tab" data-bs-toggle="pill" href="#am-in-rule" role="tab" aria-controls="am-in-rule" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide, read-only or required</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-in-cond-tab" data-bs-toggle="pill" href="#am-in-cond" role="tab" aria-controls="am-in-cond" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Only in some views or cases</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-in-ie-tab" data-bs-toggle="pill" href="#am-in-ie" role="tab" aria-controls="am-in-ie" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">No import, no export</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8 order-lg-1">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-in-required" role="tabpanel" aria-labelledby="am-in-required-tab">
+                        <img src="images/am_required.png" alt="Required, with a clear message: Odoo names the empty input before it saves" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Odoo names the empty input before it saves</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-in-readonly" role="tabpanel" aria-labelledby="am-in-readonly-tab">
+                        <img src="images/am_readonly_effect.png" alt="Read-only: Payment Terms can no longer be changed" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Payment Terms can no longer be changed</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-in-rule" role="tabpanel" aria-labelledby="am-in-rule-tab">
+                        <img src="images/am_field_rule.png" alt="Hide, read-only or required: One rule per input" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>One rule per input</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-in-cond" role="tabpanel" aria-labelledby="am-in-cond-tab">
+                        <img src="images/am_field_apply.png" alt="Only in some views or cases: Choose the views and add a condition" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Choose the views and add a condition</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-in-ie" role="tabpanel" aria-labelledby="am-in-ie-tab">
+                        <img src="images/am_field_ie.png" alt="No import, no export: Keep the input out of import and export" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Keep the input out of import and export</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-records" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Which records users see</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Show users <b>only the records they should see</b>, for example only their own sales orders.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-rec-own-tab" data-bs-toggle="pill" href="#am-rec-own" role="tab" aria-controls="am-rec-own" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Each user sees own records</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-rec-rule-tab" data-bs-toggle="pill" href="#am-rec-rule" role="tab" aria-controls="am-rec-rule" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Set the filter</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-rec-own" role="tabpanel" aria-labelledby="am-rec-own-tab">
+                        <img src="images/am_records_effect.png" alt="Each user sees own records: 20 orders for the manager, 13 for the salesperson" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>20 orders for the manager, 13 for the salesperson</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-rec-rule" role="tabpanel" aria-labelledby="am-rec-rule-tab">
+                        <img src="images/am_records_rule.png" alt="Set the filter: Salesperson is the current user" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Salesperson is the current user</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-search" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Search options</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Hide <b>Filters, Group By, Favorites, Custom Filter, Custom Group</b> and <b>Save current search</b> per document type.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4 order-lg-2">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-srch-effect-tab" data-bs-toggle="pill" href="#am-srch-effect" role="tab" aria-controls="am-srch-effect" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide search options</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-srch-rule-tab" data-bs-toggle="pill" href="#am-srch-rule" role="tab" aria-controls="am-srch-rule" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Pick what to hide</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8 order-lg-1">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-srch-effect" role="tabpanel" aria-labelledby="am-srch-effect-tab">
+                        <img src="images/am_search_effect.png" alt="Hide search options: Custom Filter, Custom Group and Save current search are gone" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Custom Filter, Custom Group and Save current search are gone</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-srch-rule" role="tabpanel" aria-labelledby="am-srch-rule-tab">
+                        <img src="images/am_search_rule.png" alt="Pick what to hide: One line per document type" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>One line per document type</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-chatter" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Chatter</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Hide the <b>whole chatter</b>, or only parts: <b>messages, log notes, activities, attachments, followers</b>.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-chat-effect-tab" data-bs-toggle="pill" href="#am-chat-effect" role="tab" aria-controls="am-chat-effect" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide parts of the chatter</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-chat-rule-tab" data-bs-toggle="pill" href="#am-chat-rule" role="tab" aria-controls="am-chat-rule" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Pick the parts</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-chat-effect" role="tabpanel" aria-labelledby="am-chat-effect-tab">
+                        <img src="images/am_chatter_effect.png" alt="Hide parts of the chatter: Log note and the followers are hidden" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Log note and the followers are hidden</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-chat-rule" role="tabpanel" aria-labelledby="am-chat-rule-tab">
+                        <img src="images/am_chatter_rule.png" alt="Pick the parts: Tick what to hide" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Tick what to hide</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-buttons" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Buttons and tabs</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Hide <b>any button</b> and <b>any tab</b> of a form, always or only when a condition is met.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4 order-lg-2">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-btn-effect-tab" data-bs-toggle="pill" href="#am-btn-effect" role="tab" aria-controls="am-btn-effect" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide buttons</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-tab-effect-tab" data-bs-toggle="pill" href="#am-tab-effect" role="tab" aria-controls="am-tab-effect" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide tabs</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-btn-rule-tab" data-bs-toggle="pill" href="#am-btn-rule" role="tab" aria-controls="am-btn-rule" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Pick buttons and tabs</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8 order-lg-1">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-btn-effect" role="tabpanel" aria-labelledby="am-btn-effect-tab">
+                        <img src="images/am_buttons_effect.png" alt="Hide buttons: The Send button is gone" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>The Send button is gone</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-tab-effect" role="tabpanel" aria-labelledby="am-tab-effect-tab">
+                        <img src="images/am_tabs_effect.png" alt="Hide tabs: The Other Info tab is gone" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>The Other Info tab is gone</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-btn-rule" role="tabpanel" aria-labelledby="am-btn-rule-tab">
+                        <img src="images/am_buttons_rule.png" alt="Pick buttons and tabs: Refresh Available Items finds the buttons and tabs" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Refresh Available Items finds the buttons and tabs</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="am-global" data-anchor="true" style="display:block; height:0; margin:-96px 0 95px; padding:1px 0 0"></div>
+    <div style="background-color:#DFEBF6; border-radius:18px; padding:30px 22px; margin:0 0 28px">
+        <h2 style="font-size:26px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Controls for the whole account</h2>
+        <p style="font-size:16px; color:#00176A; text-align:center; max-width:760px; margin:0 auto 22px; line-height:1.6">Make a user <b>read-only everywhere</b>, <b>block debug mode</b>, <b>block the login</b> or hide the <b>export list</b>.</p>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-4">
+                <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link w-100 p-0 mb-2 active" id="am-g-login-tab" data-bs-toggle="pill" href="#am-g-login" role="tab" aria-controls="am-g-login" aria-selected="true" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Block login</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-g-debug-tab" data-bs-toggle="pill" href="#am-g-debug" role="tab" aria-controls="am-g-debug" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Block debug mode</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-g-ro-tab" data-bs-toggle="pill" href="#am-g-ro" role="tab" aria-controls="am-g-ro" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Read-only everywhere</span>
+                    </a>
+                    <a class="nav-link w-100 p-0 mb-2" id="am-g-export-tab" data-bs-toggle="pill" href="#am-g-export" role="tab" aria-controls="am-g-export" aria-selected="false" style="border-radius:8px; padding-left:5px !important">
+                        <span style="display:block; background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:8px; padding:13px 16px; color:#00176A; font-size:15px; font-weight:600; text-align:left">Hide the export list</span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <div class="tab-content" style="background-color:#FFFFFF; border-radius:12px; padding:16px">
+                    <div class="tab-pane fade show active" id="am-g-login" role="tabpanel" aria-labelledby="am-g-login-tab">
+                        <img src="images/am_login.png" alt="Block login: The user cannot sign in" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>The user cannot sign in</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-g-debug" role="tabpanel" aria-labelledby="am-g-debug-tab">
+                        <img src="images/am_debug.png" alt="Block debug mode: Debug mode stays off for the user" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Debug mode stays off for the user</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-g-ro" role="tabpanel" aria-labelledby="am-g-ro-tab">
+                        <img src="images/am_readonly_all.png" alt="Read-only everywhere: The user can read, but not change, create or delete" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>The user can read, but not change, create or delete</i></p>
+                    </div>
+                    <div class="tab-pane fade" id="am-g-export" role="tabpanel" aria-labelledby="am-g-export-tab">
+                        <img src="images/am_export_fields.png" alt="Hide the export list: Hide the list of exportable data in Export" class="img-fluid d-block mx-auto" style="border:1px solid #DFEBF6; border-radius:10px"/>
+                        <p style="font-size:14px; color:#00176A; text-align:center; margin:10px 0 0"><i>Hide the list of exportable data in Export</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="margin:0 0 56px"></div>
+    <!-- 6. Good to know -->
+    <div style="margin:0 0 56px">
+    <h2 style="font-size:28px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Good to know</h2>
+    <span style="display:block; width:64px; height:4px; background-color:#39D9FE; border-radius:4px; margin:0 auto 14px"></span>
+        <div style="background-color:#DFEBF6; border-left-style:solid; border-left-width:5px; border-left-color:#3067FF; border-radius:10px; padding:18px 22px">
+            <ul style="color:#00176A; margin:0; line-height:1.8; padding-left:20px">
+                <li>Only users with the <b>Access Management</b> box ticked on their user can open the app. Settings administrators do not get it automatically.</li>
+                <li>A policy only takes rights away. Odoo's own access rights still apply.</li>
+                <li>Blocked actions, such as delete or export, are also checked by the server. Hidden buttons, tabs, views and search options are hidden on the screen.</li>
+                <li>Record filters work for lists and search. The Write, Create and Delete scope boxes are saved, but not applied yet.</li>
+                <li>Keep one administrator without any policy, so that you can always undo a rule such as Block Login.</li>
+                <li>No data leaves your database.</li>
+            </ul>
+        </div>
+    </div>
+    <!-- 7. Setup -->
+    <div style="margin:0 0 56px">
+    <h2 style="font-size:28px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">Setup</h2>
+    <span style="display:block; width:64px; height:4px; background-color:#39D9FE; border-radius:4px; margin:0 auto 14px"></span>
+        <div class="row g-3" style="margin:0 0 18px">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#00176A; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">1</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Install the app</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Go to <b>Apps</b>, search <b>Access Management</b> and click <b>Activate</b>.</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#00176A; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">2</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Give yourself access</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">In <b>Settings › Users</b>, open your user and tick <b>Access Management</b>. Save and reload.</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#00176A; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">3</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Create a policy</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Open <b>Access Management › Policies</b> and click <b>New</b>.</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <span style="display:inline-block; width:40px; height:40px; line-height:40px; border-radius:20px; background-color:#00176A; color:#FFFFFF; font-size:18px; font-weight:700; text-align:center; margin:0 0 12px">4</span>
+                    <p style="font-size:17px; font-weight:700; color:#00176A; margin:0 0 6px">Choose users and rules</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Add users or groups, fill in the tabs you need, and save.</p>
+                </div>
+            </div>
+        </div>
+        <div style="background-color:#DFEBF6; border-left-style:solid; border-left-width:5px; border-left-color:#3067FF; border-radius:10px; padding:18px 22px">
+            <p style="font-weight:700; color:#00176A; margin:0 0 6px">For the administrator</p>
+            <ul style="color:#00176A; margin:0; line-height:1.8; padding-left:20px">
+                <li>Technical name: <b>softeko_access_management</b>. It depends on <b>base</b>, <b>mail</b> and <b>web</b>.</li>
+                <li>Policies live in <code>permission.manager.policy</code>, with one model per rule tab. Model rules check operations in the ORM; field, button, tab and chatter rules change the loaded view.</li>
+                <li>Conditions use Odoo domains. Record rules add their domain to list and search reads (Read scope).</li>
+                <li>The <b>Domain Rule</b> tab of a field rule is stored, but no code applies it yet.</li>
+                <li>It cannot be installed together with the older module <b>permission_manager_basic</b>. Uninstall that one first.</li>
+                <li>Tested on Odoo 19 Community.</li>
+            </ul>
+        </div>
+    </div>
+    <!-- 8. FAQ -->
+    <div style="margin:0 0 56px">
+    <h2 style="font-size:28px; font-weight:700; color:#00176A; text-align:center; margin:0 0 8px">FAQ</h2>
+    <span style="display:block; width:64px; height:4px; background-color:#39D9FE; border-radius:4px; margin:0 auto 14px"></span>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <p style="font-size:17px; font-weight:700; color:#3067FF; margin:0 0 6px">Which Odoo versions and editions?</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Odoo 19, Community and Enterprise.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <p style="font-size:17px; font-weight:700; color:#3067FF; margin:0 0 6px">Who can open the app?</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Only users with the Access Management box ticked on their user.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <p style="font-size:17px; font-weight:700; color:#3067FF; margin:0 0 6px">Can a policy give extra rights?</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">No. It only hides or blocks. Odoo's own access rights still apply.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <p style="font-size:17px; font-weight:700; color:#3067FF; margin:0 0 6px">Can one user have several policies?</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Yes. The rules of all active policies for that user are combined.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <p style="font-size:17px; font-weight:700; color:#3067FF; margin:0 0 6px">Does it work for every app?</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Yes. You pick the document type, for example sales orders, contacts or invoices.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <p style="font-size:17px; font-weight:700; color:#3067FF; margin:0 0 6px">I blocked my own login. What now?</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">Sign in with another administrator and deactivate the policy.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="h-100" style="background-color:#FFFFFF; border:1px solid #DFEBF6; border-radius:14px; padding:22px">
+                    <p style="font-size:17px; font-weight:700; color:#3067FF; margin:0 0 6px">Do I need a developer?</p>
+                    <p style="color:#00176A; margin:0; line-height:1.6">No. Everything is set on the policy form.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 9. Support and Softeko block (same as the other Softeko pages) -->
+    <!-- ===================== SUPPORT ===================== -->
+    <section style="margin-top:44px;">
+        <div style="text-align:center;margin:0 0 24px;"><div style="display:inline-block;color:#3067FF;font-weight:800;font-size:12px;letter-spacing:1.6px;">SUPPORT</div><h2 style="margin:6px 0 6px;color:#00176A;font-size:30px;line-height:1.25;font-weight:800;">We are here to help</h2><p style="margin:0 auto;max-width:780px;color:#5E6B8C;font-size:15px;line-height:1.7;">Questions about setup or a custom change to this app? Reach the Softeko team directly.</p></div>
+        <div style="border-radius:20px;background-color:#00176A;padding:26px;">
+            <div class="row align-items-center" style="margin:0 -8px;">
+                <div class="col-12" style="padding:0 8px;">
+                    <div style="display:inline-block;color:#39D9FE;font-weight:800;font-size:12px;letter-spacing:1.6px;">DEVELOPED BY</div>
+                    <div><a href="https://www.softeko.co/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:14px 0 14px;text-decoration:none;"><img src="images/softeko_logo_white.png" alt="Softeko" style="display:block;height:44px;width:auto;"/></a></div>
+                    <p style="color:#FFFFFF;font-size:15px;margin:0;">Odoo development, customization and practical business solutions.</p>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:14px;padding:22px 26px;background-color:#DFEBF6;border:1px solid #D5E1F3;border-left:5px solid #3067FF;border-radius:14px;">
+            <div class="row align-items-center" style="margin:0;">
+                <div class="col-lg-7 col-12" style="padding:4px 8px;">
+                    <div style="color:#3067FF;font-size:12px;font-weight:800;letter-spacing:1.4px;">DETAILED USER MANUAL</div>
+                    <h3 style="color:#00176A;font-size:20px;margin:6px 0 6px;font-weight:800;">Get the step-by-step guide, free</h3>
+                    <p style="color:#3D4B70;font-size:14px;margin:0;line-height:1.7;">An illustrated manual covers setup, every policy tab and the FAQ. Email Softeko support and we will send it to you.</p>
+                </div>
+                <div class="col-lg-5 col-12" style="padding:12px 8px 4px;">
+                    <table role="presentation" style="border-collapse:collapse;margin-left:auto;"><tr>
+                        <td style="padding:0 18px 0 0;vertical-align:middle;"><a href="mailto:contact@softeko.co?subject=Access%20Management%20User%20Manual%20Request" style="display:inline-block;padding:12px 20px;border-radius:10px;background-color:#3067FF;color:#FFFFFF;font-size:15px;font-weight:800;text-decoration:none;">Request the User Manual</a></td>
+                    </tr></table>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:14px;padding:22px 24px;text-align:center;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);">
+            <h3 style="color:#00176A;font-size:20px;margin:0 0 6px;font-weight:800;">Scan to connect with Softeko</h3>
+            <p style="color:#3D4B70;font-size:14px;margin:0 0 12px;">Scan a QR code with your phone, or copy the link under it.</p>
+            <div class="row" style="margin:0 -7px;">
+                <div class="col-lg-3 col-md-6 col-6" style="padding:7px;">
+                    <div style="height:100%;padding:16px 12px;background-color:#DFEBF6;border:1px solid #D5E1F3;border-radius:14px;">
+                        <h4 style="color:#00176A;font-size:15px;font-weight:800;margin:0 0 10px;">Book a meeting</h4>
+                        <a href="https://cal.com/softeko-odoo/book-a-meeting" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px;background-color:#FFFFFF;border-radius:12px;text-decoration:none;"><img src="images/qr_meeting.png" alt="Scan to book a meeting with Softeko" style="display:block;width:140px;max-width:100%;height:auto;"/></a>
+                        <div class="text-break" style="margin:10px 0 0;padding:6px 8px;background-color:#FFFFFF;border:1px dashed #9DB6F5;border-radius:8px;font-size:12px;line-height:1.45;color:#00176A;font-weight:600;">https://cal.com/softeko-odoo/book-a-meeting</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-6" style="padding:7px;">
+                    <div style="height:100%;padding:16px 12px;background-color:#DFEBF6;border:1px solid #D5E1F3;border-radius:14px;">
+                        <h4 style="color:#00176A;font-size:15px;font-weight:800;margin:0 0 10px;">Email support</h4>
+                        <a href="mailto:contact@softeko.co?subject=Access%20Management%20Support"  style="display:inline-block;padding:8px;background-color:#FFFFFF;border-radius:12px;text-decoration:none;"><img src="images/qr_email.png" alt="Scan to email Softeko support" style="display:block;width:140px;max-width:100%;height:auto;"/></a>
+                        <div class="text-break" style="margin:10px 0 0;padding:6px 8px;background-color:#FFFFFF;border:1px dashed #9DB6F5;border-radius:8px;font-size:12px;line-height:1.45;color:#00176A;font-weight:600;">contact@softeko.co</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-6" style="padding:7px;">
+                    <div style="height:100%;padding:16px 12px;background-color:#DFEBF6;border:1px solid #D5E1F3;border-radius:14px;">
+                        <h4 style="color:#00176A;font-size:15px;font-weight:800;margin:0 0 10px;">Visit our website</h4>
+                        <a href="https://www.softeko.co/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px;background-color:#FFFFFF;border-radius:12px;text-decoration:none;"><img src="images/qr_website.png" alt="Scan to open the Softeko website" style="display:block;width:140px;max-width:100%;height:auto;"/></a>
+                        <div class="text-break" style="margin:10px 0 0;padding:6px 8px;background-color:#FFFFFF;border:1px dashed #9DB6F5;border-radius:8px;font-size:12px;line-height:1.45;color:#00176A;font-weight:600;">https://www.softeko.co/</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-6" style="padding:7px;">
+                    <div style="height:100%;padding:16px 12px;background-color:#DFEBF6;border:1px solid #D5E1F3;border-radius:14px;">
+                        <h4 style="color:#00176A;font-size:15px;font-weight:800;margin:0 0 10px;">Support page</h4>
+                        <a href="https://www.softeko.co/contact/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px;background-color:#FFFFFF;border-radius:12px;text-decoration:none;"><img src="images/qr_support.png" alt="Scan to open the Softeko support page" style="display:block;width:140px;max-width:100%;height:auto;"/></a>
+                        <div class="text-break" style="margin:10px 0 0;padding:6px 8px;background-color:#FFFFFF;border:1px dashed #9DB6F5;border-radius:8px;font-size:12px;line-height:1.45;color:#00176A;font-weight:600;">https://www.softeko.co/contact/</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+        <!-- ===================== ABOUT THE PUBLISHER ===================== -->
+    <section style="margin-top:44px;">
+        <div style="text-align:center;margin:0 0 22px;">
+            <h2 style="margin:0;color:#00176A;font-size:30px;line-height:1.25;font-weight:800;">About the publisher</h2>
+            <div style="display:inline-block;width:64px;height:4px;margin:12px 0 0;border-radius:4px;background-color:#39D9FE;"></div>
+        </div>
+        <div class="row" style="margin:0 -7px;">
+            <div class="col-lg-6 col-12" style="padding:7px;">
+                <div style="height:100%;padding:26px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);">
+                    <div style="display:inline-block;color:#3067FF;font-weight:800;font-size:12px;letter-spacing:1.6px;">ABOUT SOFTEKO</div>
+                    <div><a href="https://www.softeko.co/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:10px 0 14px;text-decoration:none;"><img src="images/Softeko-Logo-1.png" alt="Softeko" style="display:block;height:40px;width:auto;"/></a></div>
+                    <p style="color:#3D4B70;font-size:15px;line-height:1.7;margin:0 0 12px;">An Odoo consulting and development company, established in 2013. Softeko works across Odoo, custom software, web and mobile applications and integrations.</p>
+                    <p style="color:#3D4B70;font-size:15px;line-height:1.7;margin:0;">Offices in <strong style="color:#00176A;">Dhaka, Bangladesh</strong> and <strong style="color:#00176A;">Dubai, United Arab Emirates</strong>.</p>
+                </div>
+            </div>
+            <div class="col-lg-6 col-12" style="padding:7px;">
+                <div style="height:100%;padding:26px;background-color:#FFFFFF;border:1px solid #D5E1F3;border-radius:20px;box-shadow:0 10px 28px rgba(0,23,106,.06);">
+                    <div style="display:inline-block;color:#3067FF;font-weight:800;font-size:12px;letter-spacing:1.6px;">ODOO SERVICES</div>
+                    <h3 style="color:#00176A;font-size:22px;margin:8px 0 12px;font-weight:800;">Official Odoo Partner</h3>
+                    <ul style="color:#3D4B70;font-size:15px;line-height:1.6;margin:0 0 18px;padding-left:20px;"><li style="margin:0 0 6px;">Implementation and customization</li><li style="margin:0 0 6px;">Module development</li><li style="margin:0 0 6px;">Migration and integration</li><li style="margin:0 0 6px;">Support and user training</li></ul>
+                    <a class="btn btn-outline-light" href="https://www.odoo.com/partners/softeko-co-17444831" target="_blank" rel="noopener noreferrer" style="--btn-color:#3067FF;--btn-bg:#FFFFFF;--btn-border-color:#3067FF;--btn-hover-color:#3067FF;--btn-hover-bg:#DFEBF6;--btn-hover-border-color:#3067FF;--btn-active-color:#3067FF;--btn-active-bg:#DFEBF6;--btn-active-border-color:#3067FF;color:#3067FF;background-color:#FFFFFF;border:1px solid #3067FF;text-decoration:none;font-weight:700;font-size:15px;padding:9px 18px;border-radius:8px;display:inline-block;">Partner profile on odoo.com</a>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:14px;padding:18px 24px;background-color:#DFEBF6;border:1px solid #D5E1F3;border-radius:16px;">
+            <div class="row align-items-center" style="margin:0 -8px;">
+                <div class="col-md-8 col-12" style="padding:4px 8px;">
+                    <div style="display:inline-block;color:#3067FF;font-weight:800;font-size:12px;letter-spacing:1.6px;">MORE FROM SOFTEKO</div>
+                    <div style="margin-top:4px;color:#00176A;font-size:18px;font-weight:800;">Explore more Softeko apps on the Odoo App Store</div>
+                    <div style="margin-top:4px;color:#3067FF;font-size:15px;"><b>Developed by Softeko</b></div>
+                </div>
+                <div class="col-md-4 col-12 text-md-end" style="padding:8px;">
+                    <a class="btn btn-outline-light" href="https://apps.odoo.com/apps/modules/browse?search=softeko" target="_blank" rel="noopener noreferrer" style="--btn-color:#3067FF;--btn-bg:#FFFFFF;--btn-border-color:#3067FF;--btn-hover-color:#3067FF;--btn-hover-bg:#DFEBF6;--btn-hover-border-color:#3067FF;--btn-active-color:#3067FF;--btn-active-bg:#DFEBF6;--btn-active-border-color:#3067FF;color:#3067FF;background-color:#FFFFFF;border:1px solid #3067FF;text-decoration:none;font-weight:700;font-size:15px;padding:9px 18px;border-radius:8px;display:inline-block;white-space:nowrap;">View Our Other Apps</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Module facts -->
+    <div style="margin:14px 0 24px">
+        <div class="row g-2">
+            <div class="col-6 col-md">
+                <div class="h-100" style="background-color:#DFEBF6; border-radius:10px; padding:12px 14px">
+                    <p style="font-size:11px; font-weight:700; letter-spacing:1px; color:#00176A; margin:0 0 2px">MODULE</p>
+                    <p style="font-weight:700; color:#00176A; margin:0">Access Management</p>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="h-100" style="background-color:#DFEBF6; border-radius:10px; padding:12px 14px">
+                    <p style="font-size:11px; font-weight:700; letter-spacing:1px; color:#00176A; margin:0 0 2px">ODOO VERSION</p>
+                    <p style="font-weight:700; color:#00176A; margin:0">Odoo 19</p>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="h-100" style="background-color:#DFEBF6; border-radius:10px; padding:12px 14px">
+                    <p style="font-size:11px; font-weight:700; letter-spacing:1px; color:#00176A; margin:0 0 2px">EDITIONS</p>
+                    <p style="font-weight:700; color:#00176A; margin:0">Community &amp; Enterprise</p>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="h-100" style="background-color:#DFEBF6; border-radius:10px; padding:12px 14px">
+                    <p style="font-size:11px; font-weight:700; letter-spacing:1px; color:#00176A; margin:0 0 2px">LICENSE</p>
+                    <p style="font-weight:700; color:#00176A; margin:0">LGPL-3</p>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="h-100" style="background-color:#DFEBF6; border-radius:10px; padding:12px 14px">
+                    <p style="font-size:11px; font-weight:700; letter-spacing:1px; color:#00176A; margin:0 0 2px">COMPANY</p>
+                    <p style="font-weight:700; color:#00176A; margin:0">Softeko</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="row g-2 align-items-center" style="background-color:#00176A; border-radius:14px; padding:10px 8px 22px; margin:0">
+        <div class="col-12 col-md">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <img src="images/softeko_logo_white.png" alt="Softeko" style="height:28px; width:auto; display:block"/>
+                <span style="font-size:12px; font-style:italic; color:#FFFFFF">Your trusted partner for expert Odoo implementation and custom software development</span>
+            </div>
+        </div>
+        <div class="col-12 col-md-auto">
+            <div class="d-flex flex-wrap align-items-center justify-content-md-end gap-3">
+                <span class="text-md-end" style="display:block; font-size:13px; line-height:1.5">
+                    <span style="display:block; font-weight:700; color:#FFFFFF">Access Management · <a href="https://www.youtube.com/@softeko" target="_blank" rel="noopener" style="color:#FFFFFF; text-decoration:underline">YouTube</a></span>
+                    <span style="display:block; color:#39D9FE">Developed by Softeko</span>
+                </span>
+                <a href="https://lamia-akter.odoo.com/" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-2" style="background-color:#FFFFFF; border-radius:8px; padding:4px 10px 4px 4px; text-decoration:none">
+                    <img src="images/qr_developer.png" alt="QR code to the developer profile" style="width:44px; height:44px; display:block"/>
+                    <span style="display:block; text-align:left; line-height:1.3"><span style="display:block; font-size:12px; font-weight:700; color:#00176A">Developer profile</span><span style="display:block; font-size:11px; color:#00176A">lamia-akter.odoo.com</span></span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- Back to top: centred on the bottom edge of the footer -->
+    <p style="text-align:center; margin:-24px 0 24px"><a href="#sa-top" title="Back to top"><img src="images/back_to_top.png" alt="Back to top" style="width:48px; height:48px; display:inline-block"/></a></p>
+
+</section>
