@@ -1,6 +1,6 @@
 {
     "name": "Disable Form Auto Save",
-    "version": "19.0.1.0.7",
+    "version": "20.0.1.0.9",
     "summary": "Disable silent form auto-save and require explicit saving",
     "author": "Softeko",
     "maintainer": "Softeko",
@@ -13,7 +13,6 @@
     "excludes": ["disable_form_autosave"],
     "data": [
         "security/security.xml",
-        "security/ir.model.access.csv",
         "views/res_users_views.xml",
     ],
     "assets": {

@@ -3,9 +3,9 @@
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
+import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils"; // Odoo 20: moved
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-import { Component } from "@odoo/owl";
+import { Component, useProps } from "@odoo/owl";
 
 const MODIFIERS = ["alt", "control", "shift"];
 const ALLOWED_KEYS = [
@@ -28,7 +28,7 @@ export function formatHotkey(hotkey) {
 
 export class HotkeyCaptureField extends Component {
     static template = "disable_form_autosave.HotkeyCaptureField";
-    static props = { ...standardFieldProps };
+    props = useProps(standardFieldProps); // OWL 3
 
     setup() {
         this.notification = useService("notification");

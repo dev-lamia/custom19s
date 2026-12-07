@@ -74,12 +74,18 @@ patch(FormController.prototype, {
         return result;
     },
 
-    async _hasUnsavedChanges() {
-        return (await this.model.root.isDirty()) || this.model.root.isNew;
+    /**
+     * @param {Object} [options]
+     * @param {boolean} [options.includeNew=true] count an untouched new record as
+     *   unsaved. Leaving a form passes false: an empty New form has nothing to lose,
+     *   so Odoo does not ask (and does not ask a second time after Discard).
+     */
+    async _hasUnsavedChanges({ includeNew = true } = {}) {
+        return (await this.model.root.isDirty()) || (includeNew && this.model.root.isNew);
     },
 
-    async _confirmUnsavedChanges() {
-        if (!(await this._hasUnsavedChanges())) {
+    async _confirmUnsavedChanges(options) {
+        if (!(await this._hasUnsavedChanges(options))) {
             return true;
         }
 
@@ -124,11 +130,12 @@ patch(FormController.prototype, {
             return super.beforeLeave(...arguments);
         }
 
-        if (options.forceLeave || !(await this._hasUnsavedChanges())) {
+        const leaving = { includeNew: false };
+        if (options.forceLeave || !(await this._hasUnsavedChanges(leaving))) {
             return true;
         }
 
-        return this._confirmUnsavedChanges();
+        return this._confirmUnsavedChanges(leaving);
     },
 
     async beforeUnload(ev) {
@@ -136,7 +143,7 @@ patch(FormController.prototype, {
             return super.beforeUnload(...arguments);
         }
 
-        if (await this._hasUnsavedChanges()) {
+        if (await this._hasUnsavedChanges({ includeNew: false })) {
             ev.preventDefault();
             ev.returnValue = "Unsaved changes";
             return false;
@@ -145,22 +152,24 @@ patch(FormController.prototype, {
     },
 
     async onPagerUpdate(params) {
-        if (!this.disableFormAutoSave || !(await this._hasUnsavedChanges())) {
+        const leaving = { includeNew: false };
+        if (!this.disableFormAutoSave || !(await this._hasUnsavedChanges(leaving))) {
             return super.onPagerUpdate(...arguments);
         }
 
-        const canProceed = await this._confirmUnsavedChanges();
+        const canProceed = await this._confirmUnsavedChanges(leaving);
         if (canProceed) {
             return super.onPagerUpdate(params);
         }
     },
 
     async create() {
-        if (!this.disableFormAutoSave || !(await this._hasUnsavedChanges())) {
+        const leaving = { includeNew: false };
+        if (!this.disableFormAutoSave || !(await this._hasUnsavedChanges(leaving))) {
             return super.create(...arguments);
         }
 
-        const canProceed = await this._confirmUnsavedChanges();
+        const canProceed = await this._confirmUnsavedChanges(leaving);
         if (canProceed) {
             return super.create(...arguments);
         }
@@ -181,10 +190,14 @@ patch(FormController.prototype, {
         const isManualSave = clickParams.special === "save";
         const isCancel = clickParams.special === "cancel";
 
+        // A button in a pop-up form (e.g. "Update Preferences") is the user's
+        // explicit confirm of that form: run it without asking first.
+        const inPopup = Boolean(this.env.inDialog);
         if (
             this.disableFormAutoSave &&
             !isManualSave &&
             !isCancel &&
+            !inPopup &&
             (await this._hasUnsavedChanges())
         ) {
             return this._confirmUnsavedChanges();

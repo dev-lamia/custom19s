@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="disable_form_autosave.UnsavedChangesDialog">
-        <Dialog size="'md'" title="props.title">
-            <p class="mb-0" t-esc="props.body"/>
+        <Dialog size="'md'" title="this.props.title">
+            <p class="mb-0" t-out="this.props.body"/>
             <t t-set-slot="footer">
                 <button
                     type="button"
                     class="btn btn-primary"
-                    t-att-disabled="state.processing"
-                    t-on-click="onSave"
+                    t-att-disabled="this.state.processing"
+                    t-on-click="this.onSave"
                 >Save</button>
                 <button
                     type="button"
                     class="btn btn-secondary"
-                    t-att-disabled="state.processing"
-                    t-on-click="onStay"
+                    t-att-disabled="this.state.processing"
+                    t-on-click="this.onStay"
                 >Stay Here</button>
                 <button
                     type="button"
                     class="btn btn-secondary"
-                    t-att-disabled="state.processing"
-                    t-on-click="onDiscard"
+                    t-att-disabled="this.state.processing"
+                    t-on-click="this.onDiscard"
                 >Discard</button>
             </t>
         </Dialog>

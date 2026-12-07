@@ -2,26 +2,26 @@
 <templates xml:space="preserve">
     <t t-name="disable_form_autosave.HotkeyCaptureField">
         <div class="o_dfa_hotkey_capture d-flex align-items-center gap-2 w-100">
-            <t t-if="props.readonly">
-                <span t-esc="displayValue"/>
+            <t t-if="this.props.readonly">
+                <span t-out="this.displayValue"/>
             </t>
             <t t-else="">
                 <input
                     type="text"
                     class="o_input"
                     readonly="readonly"
-                    t-att-id="props.id"
-                    t-att-value="displayValue"
+                    t-att-id="this.props.id"
+                    t-att-value="this.displayValue"
                     placeholder="Click here and press your shortcut"
-                    t-on-keydown="onKeydown"
+                    t-on-keydown="this.onKeydown"
                 />
                 <button
-                    t-if="value"
+                    t-if="this.value"
                     type="button"
                     class="btn btn-link btn-sm text-muted p-0"
                     title="Remove shortcut"
-                    t-on-click="onClear"
-                ><i class="fa fa-times"/></button>
+                    t-on-click="this.onClear"
+                ><i class="oi" data-icon="close"/></button>
             </t>
         </div>
     </t>

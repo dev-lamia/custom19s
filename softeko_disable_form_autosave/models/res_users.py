@@ -11,9 +11,11 @@ HOTKEY_KEYS = set("abcdefghijklmnopqrstuvwxyz0123456789") | {
 class ResUsers(models.Model):
     _inherit = "res.users"
 
+    # Odoo 20: user_writeable replaces SELF_READABLE_FIELDS / SELF_WRITEABLE_FIELDS
     disable_form_autosave_pref = fields.Boolean(
         string="Disable Form Auto Save",
         default=True,
+        user_writeable=True,
         help=(
             "When enabled, form changes are not saved silently; you must save "
             "explicitly."
@@ -22,26 +24,13 @@ class ResUsers(models.Model):
     dfa_save_hotkey = fields.Char(
         string="Save Shortcut",
         default="control+s",
+        user_writeable=True,
         help=(
             "Your own keyboard shortcut to save the open form. "
             "Click the field and press your key combination "
             "(must include Alt or Ctrl). Leave empty for no shortcut."
         ),
     )
-
-    @property
-    def SELF_READABLE_FIELDS(self):
-        return super().SELF_READABLE_FIELDS + [
-            "disable_form_autosave_pref",
-            "dfa_save_hotkey",
-        ]
-
-    @property
-    def SELF_WRITEABLE_FIELDS(self):
-        return super().SELF_WRITEABLE_FIELDS + [
-            "disable_form_autosave_pref",
-            "dfa_save_hotkey",
-        ]
 
     @api.constrains("dfa_save_hotkey")
     def _check_dfa_save_hotkey(self):

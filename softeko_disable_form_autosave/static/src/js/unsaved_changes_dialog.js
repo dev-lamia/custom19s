@@ -1,22 +1,23 @@
 /** @odoo-module **/
 
 import { Dialog } from "@web/core/dialog/dialog";
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 
 export class UnsavedChangesDialog extends Component {
     static template = "disable_form_autosave.UnsavedChangesDialog";
     static components = { Dialog };
-    static props = {
-        close: Function,
-        title: String,
-        body: String,
-        save: Function,
-        stay: Function,
-        discard: Function,
-    };
+    // OWL 3: props are declared with useProps and the t schema
+    props = useProps({
+        close: t.function(),
+        title: t.string(),
+        body: t.string(),
+        save: t.function(),
+        stay: t.function(),
+        discard: t.function(),
+    });
 
     setup() {
-        this.state = useState({ processing: false });
+        this.state = proxy({ processing: false });
         this.env.dialogData.dismiss = async () => {
             await this.props.stay();
         };

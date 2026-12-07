@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { reactive } from "@odoo/owl";
+import { proxy } from "@odoo/owl"; // Odoo 20 / OWL 3: reactive() -> proxy()
 
 /**
  * Keeps the current user's settings:
@@ -12,7 +12,7 @@ export const disableFormAutosaveService = {
     dependencies: ["orm"],
 
     start(env, { orm }) {
-        const state = reactive({ enabled: false, saveHotkey: "" });
+        const state = proxy({ enabled: false, saveHotkey: "" });
 
         async function load() {
             const config = await orm.call(
