@@ -1887,7 +1887,7 @@ class SaleOrderLine(models.Model):
                     vals['req_roll_type'] = False
         return vals
 
-    def _prepare_requirement_specification_sync_values(self):
+    def _prepare_requirement_specification_sync_values(self, changed_fields=()):
         """Translate the saved Sale Order line back to its Requirement design."""
         self.ensure_one()
         values = {
@@ -1921,23 +1921,46 @@ class SaleOrderLine(models.Model):
             'standard_feature_ids': [(6, 0, self.req_feature_ids.ids)],
             'additional_requirements': self.req_additional_requirements or False,
         }
-        highest_layer = 1
+        specification = self.requirement_specification_id
+        highest_layer = specification.layer_visible_count or 1
         for layer_no in range(1, 11):
-            template = self[f'req_layer_{layer_no}_product_tmpl_id']
-            variant = self[f'req_layer_{layer_no}_variant_id']
-            values[f'layer_{layer_no}_product_tmpl_id'] = template.id or False
-            values[f'layer_{layer_no}_variant_id'] = variant.id or False
-            values[f'layer_{layer_no}_material'] = (
-                template.display_name if template else False
-            )
-            values[f'layer_{layer_no}_thickness'] = (
+            prefix = f'layer_{layer_no}_'
+            if not any(
+                f'req_{prefix}{suffix}' in changed_fields
+                for suffix in ('option_id', 'product_tmpl_id', 'variant_id')
+            ):
+                continue
+            option = self[f'req_{prefix}option_id']
+            template = self[f'req_{prefix}product_tmpl_id']
+            variant = self[f'req_{prefix}variant_id']
+            # Configured layers have no inventory product. Their manually
+            # entered thickness belongs to the Requirement specification.
+            if option:
+                if option != specification[f'{prefix}option_id']:
+                    values[f'{prefix}option_id'] = option.id
+                highest_layer = max(highest_layer, layer_no)
+                continue
+            if specification[f'{prefix}option_id']:
+                # A cleared or stale sales option must not erase the REQ
+                # configuration or its manual thickness on reverse sync.
+                continue
+            if (
+                template == specification[f'{prefix}product_tmpl_id']
+                and variant == specification[f'{prefix}variant_id']
+            ):
+                continue
+            values[f'{prefix}product_tmpl_id'] = template.id or False
+            values[f'{prefix}variant_id'] = variant.id or False
+            values[f'{prefix}material'] = template.display_name if template else False
+            values[f'{prefix}thickness'] = (
                 variant._get_requirement_layer_thickness()
                 if variant
                 else (template.thickness_microns if template else 0.0)
             )
             if template:
-                highest_layer = layer_no
-        values['layer_visible_count'] = highest_layer
+                highest_layer = max(highest_layer, layer_no)
+        if highest_layer != specification.layer_visible_count:
+            values['layer_visible_count'] = highest_layer
         return values
 
     def _prepare_gdn_sync_values(self):
@@ -1965,7 +1988,7 @@ class SaleOrderLine(models.Model):
             'snapshot': self._prepare_gdn_snapshot(),
         }
 
-    def _sync_linked_requirement_and_gdn(self):
+    def _sync_linked_requirement_and_gdn(self, changed_fields=()):
         """Propagate Sale Order line edits to REQ, GDN and Job Code views.
 
         Job Code Configuration is a SQL view over ``sale.order.line``, so it is
@@ -1983,7 +2006,7 @@ class SaleOrderLine(models.Model):
                 # Requirement Form (and therefore a different Sale Order).
                 specification.with_context(
                     sale_line_sync=True,
-                ).write(line._prepare_requirement_specification_sync_values())
+                ).write(line._prepare_requirement_specification_sync_values(changed_fields))
 
             configuration = line.gdn_configuration_id
             if (
@@ -1998,7 +2021,7 @@ class SaleOrderLine(models.Model):
         vals = self._normalize_requirement_values_for_write(vals)
         result = super().write(vals)
         if not self.env.context.get('skip_sale_line_linked_sync'):
-            self._sync_linked_requirement_and_gdn()
+            self._sync_linked_requirement_and_gdn(vals)
         return result
 
     def _is_source_repeat_gdn(self):
