@@ -161,6 +161,58 @@
                                             <create string="Add a line"/>
                                         </control>
                                         <field name="is_duplicate_copy" column_invisible="1" force_save="1"/><field name="source_specification_id" column_invisible="1" force_save="1"/><field name="source_specification_token" column_invisible="1" force_save="1"/><field name="sequence" widget="handle" readonly="is_duplicate_copy"/>
+                                        <!-- Keep layer values in the parent One2many record when the popup closes. -->
+                                        <field name="layer_visible_count" column_invisible="1" force_save="1"/>
+                                        <field name="layer_1_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_1_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_1_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_1_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_1_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_2_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_2_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_2_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_2_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_2_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_3_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_3_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_3_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_3_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_3_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_4_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_4_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_4_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_4_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_4_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_5_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_5_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_5_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_5_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_5_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_6_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_6_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_6_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_6_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_6_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_7_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_7_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_7_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_7_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_7_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_8_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_8_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_8_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_8_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_8_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_9_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_9_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_9_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_9_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_9_thickness" column_invisible="1" force_save="1"/>
+                                        <field name="layer_10_option_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_10_material" column_invisible="1" force_save="1"/>
+                                        <field name="layer_10_product_tmpl_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_10_variant_id" column_invisible="1" force_save="1"/>
+                                        <field name="layer_10_thickness" column_invisible="1" force_save="1"/>
                                         <field name="no_designs" string="Design" readonly="1"/>
                                         <field name="design_name" string="Design Name" readonly="is_duplicate_copy"/>
                                         <field name="previous_req_form" string="Source REQ Form" readonly="1" force_save="1" optional="show"/>
