@@ -4,7 +4,7 @@
     'category': 'CRM',
     'summary': 'CRM requirement form with generated customerr and REQ IDs',
     'author': 'Softeko_Lamia',
-    'depends': ['crm', 'sale_crm', 'website', 'mail', 'product', 'uom', 'account', 'stock', 'purchase'],
+    'depends': ['crm', 'sale_crm', 'website', 'mail', 'product', 'uom', 'account', 'stock', 'sale_stock', 'purchase'],
     'assets': {
         'web.assets_backend': [
             'crm_requirement_form/static/src/scss/requirement_form_backend.scss',

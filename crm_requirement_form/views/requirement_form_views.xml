@@ -263,92 +263,92 @@
                                                     <field name="layer_1_material" string="Layer 1" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_1_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_1_variant_id" invisible="1"/>
-                                                    <field name="layer_1_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_1_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 1}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 2 and not layer_2_option_id and not layer_2_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 1}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 2 and not layer_2_option_id and not layer_2_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_2_option_id" string="Layer 2" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_2_material" string="Layer 2" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_2_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_2_variant_id" invisible="1"/>
-                                                    <field name="layer_2_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_2_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 2}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 3 and not layer_3_option_id and not layer_3_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 2}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 3 and not layer_3_option_id and not layer_3_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_3_option_id" string="Layer 3" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_3_material" string="Layer 3" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_3_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_3_variant_id" invisible="1"/>
-                                                    <field name="layer_3_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_3_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 3}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 4 and not layer_4_option_id and not layer_4_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 3}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 4 and not layer_4_option_id and not layer_4_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_4_option_id" string="Layer 4" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_4_material" string="Layer 4" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_4_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_4_variant_id" invisible="1"/>
-                                                    <field name="layer_4_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_4_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 4}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 5 and not layer_5_option_id and not layer_5_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 4}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 5 and not layer_5_option_id and not layer_5_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_5_option_id" string="Layer 5" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_5_material" string="Layer 5" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_5_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_5_variant_id" invisible="1"/>
-                                                    <field name="layer_5_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_5_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 5}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 6 and not layer_6_option_id and not layer_6_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 5}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 6 and not layer_6_option_id and not layer_6_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_6_option_id" string="Layer 6" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_6_material" string="Layer 6" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_6_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_6_variant_id" invisible="1"/>
-                                                    <field name="layer_6_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_6_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 6}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 7 and not layer_7_option_id and not layer_7_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 6}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 7 and not layer_7_option_id and not layer_7_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_7_option_id" string="Layer 7" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_7_material" string="Layer 7" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_7_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_7_variant_id" invisible="1"/>
-                                                    <field name="layer_7_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_7_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 7}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 8 and not layer_8_option_id and not layer_8_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 7}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 8 and not layer_8_option_id and not layer_8_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_8_option_id" string="Layer 8" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_8_material" string="Layer 8" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_8_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_8_variant_id" invisible="1"/>
-                                                    <field name="layer_8_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_8_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 8}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 9 and not layer_9_option_id and not layer_9_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 8}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 9 and not layer_9_option_id and not layer_9_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_9_option_id" string="Layer 9" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_9_material" string="Layer 9" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_9_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_9_variant_id" invisible="1"/>
-                                                    <field name="layer_9_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_9_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 9}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 10 and not layer_10_option_id and not layer_10_material"><group col="3" class="o_crm_req_layer_row">
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 9}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_card" invisible="layer_visible_count &lt; 10 and not layer_10_option_id and not layer_10_material"><group col="3" class="o_crm_req_layer_row">
                                                     <field name="layer_10_option_id" string="Layer 10" domain="[('active', '=', True)]" options="{'no_create': True, 'no_create_edit': True}" readonly="is_duplicate_copy" invisible="is_duplicate_copy"/>
                                                     <!-- Fetched (repeat-job) copies are virtual until saved; show the stored material name so the layer never appears as "Unnamed". -->
                                                     <field name="layer_10_material" string="Layer 10" readonly="1" invisible="not is_duplicate_copy"/>
                                                     <field name="layer_10_product_tmpl_id" invisible="1"/>
                                                     <field name="layer_10_variant_id" invisible="1"/>
-                                                    <field name="layer_10_thickness" string="Microns" readonly="is_duplicate_copy"/>
+                                                    <field name="layer_10_thickness" string="Microns" readonly="is_duplicate_copy" force_save="1"/>
                                                 </group>
 
-                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 10}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy"/></div><div class="o_crm_req_layer_actions">
-                                                    <field name="layer_visible_count" widget="crm_req_layer_add_button" nolabel="1" readonly="is_duplicate_copy"/>
+                                                <field name="layer_visible_count" widget="crm_req_layer_remove_button" options="{'layer_no': 10}" nolabel="1" class="o_crm_req_layer_remove_slot" readonly="is_duplicate_copy" force_save="1"/></div><div class="o_crm_req_layer_actions">
+                                                    <field name="layer_visible_count" widget="crm_req_layer_add_button" nolabel="1" readonly="is_duplicate_copy" force_save="1"/>
                                                 </div>
 
                                                 <div class="o_crm_req_total_thickness">

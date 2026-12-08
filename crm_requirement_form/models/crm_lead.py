@@ -145,11 +145,34 @@ class CrmLead(models.Model):
                             spec._fields['valve_type'].selection
                         ).get(spec.valve_type, spec.valve_type or 'Yes')
 
+                    # Use the persisted per-layer values from the REQ design,
+                    # not the layer configuration's name-embedded numbers.
+                    # Include legacy product-based designs as well.
+                    layer_rows = []
+                    for layer_no in range(1, 11):
+                        option = spec[f'layer_{layer_no}_option_id']
+                        product = spec[f'layer_{layer_no}_product_tmpl_id']
+                        material = spec[f'layer_{layer_no}_material']
+                        microns = spec[f'layer_{layer_no}_thickness']
+                        layer_name = (
+                            option.name or material or product.display_name
+                        )
+                        if layer_name or microns:
+                            layer_rows.append(row(
+                                f'Layer {layer_no}',
+                                f'{layer_name or "—"} — {microns:.2f} Microns',
+                            ))
+
                     summary_rows = [
                         row('Type', spec.summary_type),
                         row('Dimensions', spec.summary_dimensions),
                         row('Weight', f'{spec.weight:g} g' if spec.weight else ''),
                         row('Material - Structure', spec.summary_material_structure),
+                        *layer_rows,
+                        row('Total Thickness', (
+                            f'{spec.total_thickness:.2f} Microns'
+                            if layer_rows else ''
+                        )),
                         row('Print and Finish', print_finish),
                         row('Features', spec.features),
                         row('Valve', valve_label),
