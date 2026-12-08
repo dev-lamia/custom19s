@@ -1,7 +1,7 @@
 # Renamed from permission_manager_basic: both together would apply every policy twice.
 {'name': 'Access Management',
  'summary': 'Advanced User, Group & Multi-Company Access Control for Odoo 19',
- 'version': '19.0.1.1.0',
+ 'version': '19.0.1.1.5',
  'category': 'Administration/Access Rights',
  'images': ['static/description/images/cover_animation.gif'],
  'author': 'Softeko',
