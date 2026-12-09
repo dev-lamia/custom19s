@@ -6,12 +6,6 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='categ_id']" position="after">
-                <field name="show_requirement_category_type" invisible="1"/>
-                <field name="requirement_category_type_id"
-                       string="Type"
-                       invisible="not show_requirement_category_type"
-                       options="{'no_quick_create': True}"
-                       placeholder="Select or create Type"/>
                 <field name="requirement_fg_type" invisible="1"/>
                 <field name="is_requirement_bag_type" invisible="1"/>
                 <field name="is_requirement_roll_type" invisible="1"/>
@@ -19,7 +13,6 @@
                        string="FG Type"
                        options="{'no_quick_create': True}"
                        placeholder="Select or create FG Type"/>
-                <field name="is_requirement_layer" string="Layer"/>
                 <field name="requirement_bag_type_code"
                        string="FG Type Code"
                        invisible="not requirement_fg_type_id"

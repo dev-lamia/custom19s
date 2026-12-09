@@ -214,7 +214,7 @@
         <field name="name">crm.requirement.layer.option.list</field>
         <field name="model">crm.requirement.layer.option</field>
         <field name="arch" type="xml">
-            <list string="Layer Names" editable="bottom" default_order="sequence asc, name asc">
+            <list string="Layer Library" editable="bottom" default_order="sequence asc, name asc">
                 <field name="sequence" widget="handle"/>
                 <field name="name" required="1"/>
                 <field name="active" widget="boolean_toggle"/>
@@ -225,7 +225,7 @@
         <field name="name">crm.requirement.layer.option.form</field>
         <field name="model">crm.requirement.layer.option</field>
         <field name="arch" type="xml">
-            <form string="Layer Name">
+            <form string="Layer Library">
                 <sheet>
                     <group>
                         <field name="name" required="1"/>
@@ -237,12 +237,12 @@
         </field>
     </record>
     <record id="action_crm_requirement_layer_option" model="ir.actions.act_window">
-        <field name="name">Layer Names</field>
+        <field name="name">Layer Library</field>
         <field name="res_model">crm.requirement.layer.option</field>
         <field name="view_mode">list,form</field>
     </record>
     <menuitem id="menu_crm_requirement_config_root" name="Requirement Configuration" parent="menu_crm_requirement_root" sequence="20"/>
-    <menuitem id="menu_crm_requirement_layer_option" name="Layer Names"
+    <menuitem id="menu_crm_requirement_layer_option" name="Layer Library"
               parent="menu_crm_requirement_config_root"
               action="action_crm_requirement_layer_option" sequence="15"
               groups="sales_team.group_sale_manager"/>

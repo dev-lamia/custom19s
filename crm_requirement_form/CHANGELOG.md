@@ -2,7 +2,11 @@
 
 > This file is maintained with the module. Dates are ISO 8601. Feature implementation dates are **not inferred** from documentation dates or ZIP/file timestamps.
 
-## [Unreleased] — Documentation Updated: 2026-11-27
+## [Unreleased] — Documentation Updated: 2026-12-09
+
+### [Removed] / [Changed] — Product fields and Layer Library (2026-12-09)
+- Removed Product template Type and Layer checkbox, their dependent Product fields, onchange/compute, and legacy layer-product checkbox domain and validation. Independent Product Category Type configuration and historical layer links remain.
+- Renamed the Layer Names configuration menu, action and view titles to Layer Library without changing technical IDs or data. Preserved manual Microns synchronization and CRM summary. Static checks only; live upgrade and external add-on compatibility not verified.
 
 ### [Changed] — Configurable specification Layer Names and Microns (2026-11-27)
 - [2026-11-27] Requirement Form Product Specification now displays **Bag Width** before **Bag Length**. Layer 1–10 selections come from new **Requirement Configuration → Layer Names** (`crm.requirement.layer.option`) rather than Inventory product layer checkboxes. New layer names are created by Sales Managers in the configuration menu.

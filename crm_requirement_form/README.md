@@ -73,9 +73,11 @@ Users commonly work from **Requirement Forms** to submit design/product specific
 
 These are **source-code-verified features**; this documentation does not imply that all flows have been tested against a live database.
 
-### Product Specification layer names and manual Microns (2026-11-27)
+### Product Specification layer names and manual Microns (2026-11-27; updated 2026-12-09)
 
-**Requirement Forms → Requirement Configuration → Layer Names** is the new configuration master (`crm.requirement.layer.option`): Sales Managers can create, reorder, edit, and archive Layer Names. Internal users can read configured options; the public/internal requirement form fetches active names securely through its existing controller. Each of the ten Product Specification layer dropdowns now selects `layer_N_option_id` from this master, **not** Product Inventory's `is_requirement_layer` checkbox. No inline creation is offered from the dropdown.
+The Product template Type and Layer checkbox, their dependent Product fields and legacy Layer checkbox validation/filter are removed. Category-level Type configuration remains independent. Layer Library retains the existing model and menu identifiers, preserving configured records. Legacy product/variant links remain for historical integrations.
+
+**Requirement Forms → Requirement Configuration → Layer Library** is the new configuration master (`crm.requirement.layer.option`): Sales Managers can create, reorder, edit, and archive Layer Names. Internal users can read configured options; the public/internal requirement form fetches active names securely through its existing controller. Each of the ten Product Specification layer dropdowns now selects `layer_N_option_id` from this master, independently of Product Inventory. No inline creation is offered from the dropdown.
 
 **Product Specifications → Layers / Material:** select a Layer Name, then enter **Microns** as a manually editable numeric `Float` (`layer_N_thickness`). There is no product or variant lookup, hyperlink, auto-calculation of an individual layer's Microns, or inventory-derived default. Existing **Add Layer / Remove Layer** controls remain, and Total Thickness still sums individual numeric fields. The Bag Dimensions section displays **Bag Width** before **Bag Length**. These changes also apply to the customer/internal website form. Duplicate/repeat-job read-only restrictions are retained.
 
@@ -938,20 +940,18 @@ This mirrors the existing customer-specific **Previous Req Form** dropdown on Re
 | `is_requirement_bag_type` | `product.template` | Preserves the legacy Bag flag where applicable |
 | `is_requirement_roll_type` | `product.template` | Preserves the Roll flag where applicable |
 | `requirement_fg_type_id` | `product.template` | Preserves the selected configured FG Type |
-| `requirement_category_type_id` | `product.template` | Preserves the Raw Materials category Type |
-| `is_requirement_layer` | `product.template` | Preserves the Layer checkbox |
 | `requirement_bag_type_code` | `product.template` | Preserves the **FG Type Code** (previously `copy=False`) |
 | `thickness_microns` | `product.product` | Preserves the variant-level thickness when a product variant is copied |
 
-Odoo's default duplication behavior continues for all other fields. Computed, related and non-stored values such as `requirement_fg_type`, `requirement_category_initial`, `requirement_fg_bag`, `requirement_fg_roll` and `requirement_hide_gusset` are **not manually copied**; they are obtained from the duplicated record's configuration through their existing compute/related/inverse logic. The existing `create()` and `write()` normalization, FG Type validation, inventory settings, product variants and naming behavior have not been changed.
+Odoo's default duplication behavior continues for all other fields. Computed, related and non-stored values such as `requirement_fg_type`, `requirement_fg_bag`, `requirement_fg_roll` and `requirement_hide_gusset` are **not manually copied**; they are obtained from the duplicated record's configuration through their existing compute/related/inverse logic. The existing `create()` and `write()` normalization, FG Type validation, inventory settings, product variants and naming behavior have not been changed.
 
 **Scope:** This update covers fields defined by `crm_requirement_form` on Products. Other add-ons' fields (including Odoo Studio-created `x_*` fields) retain their own field-level copy settings; this module does **not** override arbitrary fields or Odoo's `copy()` method.
 
 **Proposed manual checks (not executed on a live Odoo database):**
 
 1. On a Bag product, populate FG Type, FG Type Code (for example `SS`), Category, and any relevant optional settings, then Duplicate. Confirm the new Product retains those values and the FG Type Code is not empty.
-2. Repeat with a Roll product and with a Layer product with Thickness (Microns).
-3. On a Raw Materials-category product, set the Category Type and duplicate; confirm the Type stays selected and its computed Category Initial is available.
+2. Repeat with a Roll product and with a product with Thickness (Microns).
+3. Confirm the removed Product Type and Layer checkbox no longer appear.
 4. Confirm the duplicate is a **new Product record** and the original product remains unchanged. Verify Odoo's ordinary name adjustment and unique identifiers still follow Odoo's normal duplicate behavior.
 5. If variant-level thickness is configured, duplicate the variant and confirm it copies when that variant is the record being duplicated; also inspect template-to-variant duplication separately because Odoo variant generation is independent.
 

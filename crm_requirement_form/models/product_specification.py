@@ -423,7 +423,6 @@ class ProductSpecification(models.Model):
         string='Layer 1',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_1_variant_id = fields.Many2one(
@@ -443,7 +442,6 @@ class ProductSpecification(models.Model):
         string='Layer 2',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_2_variant_id = fields.Many2one(
@@ -463,7 +461,6 @@ class ProductSpecification(models.Model):
         string='Layer 3',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_3_variant_id = fields.Many2one(
@@ -483,7 +480,6 @@ class ProductSpecification(models.Model):
         string='Layer 4',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_4_variant_id = fields.Many2one(
@@ -503,7 +499,6 @@ class ProductSpecification(models.Model):
         string='Layer 5',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_5_variant_id = fields.Many2one(
@@ -523,7 +518,6 @@ class ProductSpecification(models.Model):
         string='Layer 6',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_6_variant_id = fields.Many2one(
@@ -543,7 +537,6 @@ class ProductSpecification(models.Model):
         string='Layer 7',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_7_variant_id = fields.Many2one(
@@ -563,7 +556,6 @@ class ProductSpecification(models.Model):
         string='Layer 8',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_8_variant_id = fields.Many2one(
@@ -583,7 +575,6 @@ class ProductSpecification(models.Model):
         string='Layer 9',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_9_variant_id = fields.Many2one(
@@ -603,7 +594,6 @@ class ProductSpecification(models.Model):
         string='Layer 10',
         domain=[
             ('active', '=', True),
-            ('is_requirement_layer', '=', True),
         ],
     )
     layer_10_variant_id = fields.Many2one(
@@ -1292,32 +1282,6 @@ class ProductSpecification(models.Model):
                         'Selected Product must match the selected FG Type.'
                     )
                 )
-
-    @api.constrains(
-        'layer_1_product_tmpl_id',
-        'layer_2_product_tmpl_id',
-        'layer_3_product_tmpl_id',
-        'layer_4_product_tmpl_id',
-        'layer_5_product_tmpl_id',
-        'layer_6_product_tmpl_id',
-        'layer_7_product_tmpl_id',
-        'layer_8_product_tmpl_id',
-        'layer_9_product_tmpl_id',
-        'layer_10_product_tmpl_id',
-    )
-    def _check_layer_products_are_allowed(self):
-        for rec in self:
-            for layer_no in range(1, 11):
-                product_tmpl = rec[f'layer_{layer_no}_product_tmpl_id']
-                if (
-                    not rec[f'layer_{layer_no}_option_id']
-                    and product_tmpl and not product_tmpl.is_requirement_layer
-                ):
-                    raise ValidationError(
-                        _(
-                            'Product "%s" is not enabled as a Layer product.'
-                        ) % product_tmpl.display_name
-                    )
 
     def _prepare_layer_option_values(self, vals_list):
         """Snapshot configured names; keep legacy inventory links separate."""

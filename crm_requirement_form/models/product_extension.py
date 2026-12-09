@@ -39,28 +39,6 @@ class ProductTemplate(models.Model):
             'from Requirement Configuration > FG Types.'
         ),
     )
-    requirement_category_type_id = fields.Many2one(
-        'product.category.type',
-        string='Type',
-        domain=[('active', '=', True)],
-        copy=True,
-        ondelete='restrict',
-        index=True,
-        help=(
-            'Raw-material type used when the Product Category is Raw Materials. '
-            'The Category Initial is maintained on the selected Type.'
-        ),
-    )
-    requirement_category_initial = fields.Integer(
-        string='Category Initial',
-        related='requirement_category_type_id.category_initial',
-        store=True,
-        readonly=True,
-    )
-    show_requirement_category_type = fields.Boolean(
-        string='Show Raw Material Type',
-        compute='_compute_show_requirement_category_type',
-    )
     requirement_fg_type = fields.Selection(
         [
             ('bag', 'Bag'),
@@ -84,15 +62,6 @@ class ProductTemplate(models.Model):
         inverse='_inverse_requirement_fg_roll',
         help='Select this checkbox to make the product available for Roll FG lines.',
     )
-    is_requirement_layer = fields.Boolean(
-        string='Layer',
-        copy=True,
-        help=(
-            'Select this checkbox to make the product available in the '
-            'Requirement Form Layer dropdowns.'
-        ),
-        index=True,
-    )
     requirement_bag_type_code = fields.Char(
         string='FG Type Code',
         help=(
@@ -110,20 +79,6 @@ class ProductTemplate(models.Model):
             'containing SS or starting with L.'
         ),
     )
-    @api.depends('categ_id', 'categ_id.name')
-    def _compute_show_requirement_category_type(self):
-        for product in self:
-            category_name = (product.categ_id.name or '').strip().casefold()
-            product.show_requirement_category_type = (
-                category_name == 'raw materials'
-            )
-
-    @api.onchange('categ_id')
-    def _onchange_requirement_category_type(self):
-        for product in self:
-            category_name = (product.categ_id.name or '').strip().casefold()
-            if category_name != 'raw materials':
-                product.requirement_category_type_id = False
 
     @api.depends(
         'requirement_fg_type_id.behavior',

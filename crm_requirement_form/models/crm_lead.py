@@ -167,7 +167,6 @@ class CrmLead(models.Model):
                         row('Type', spec.summary_type),
                         row('Dimensions', spec.summary_dimensions),
                         row('Weight', f'{spec.weight:g} g' if spec.weight else ''),
-                        row('Material - Structure', spec.summary_material_structure),
                         *layer_rows,
                         row('Total Thickness', (
                             f'{spec.total_thickness:.2f} Microns'
