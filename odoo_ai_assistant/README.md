@@ -2,22 +2,29 @@
 
 | Information | Value |
 |---|---|
-| Version | 19.0.2.1.0 |
+| Module | odoo_ai_assistant |
+| Odoo version | 19.0 |
+| Module version | 19.0.3.0.0 |
 | Author | Softeko_Lamia |
+| License | LGPL-3 |
 | Documentation updated | 2026-12-10 |
-| Status | Static validation only; runtime not tested |
+| Status | Source reviewed; runtime not tested |
 
 ## Installation / upgrade
-Replace the old addon directory (same technical name), restart Odoo, upgrade `odoo_ai_assistant` in Apps or use `odoo-bin -d DATABASE -u odoo_ai_assistant --stop-after-init`. Refresh the browser. No API key, policies, or new group assignment is required. Existing policy records are retained but ignored; their menu is hidden.
+Replace the old addon directory, restart Odoo, upgrade `odoo_ai_assistant` in Apps or run `odoo-bin -d DATABASE -u odoo_ai_assistant --stop-after-init`, restart the normal server and hard-refresh the browser. No API key, policies or new group assignment is needed. Legacy policies are retained but ignored. The old SCSS asset is removed from the manifest; the body-portal chat uses inline layout styles instead. Other addons' style compilation errors are outside this fix.
 
 ## Usage
-Click AI in the backend top bar. Type `help` to see supported accessible modules. Examples: `sales count`, `sales list`, `pending purchase list`, `sales count today`, `sales count this month`, `crm count`, `inventory list`, `project task count`, `manufacturing count`. Supported grammar is deliberately limited to one module, count/list, optional supported status and date filters. Unsupported wording is rejected. No conversational LLM, arbitrary analytics, accounting, HR, stock quantity, or custom module discovery in this release.
+Click AI in the top bar. Try `hi`, `help`, `sales count`, `how many sales orders`, `SO-0113`, `sale order 30`, `pending purchase list`, `sales count yesterday`, `sales total this month`, `purchase average`, `invoice list`, `crm count`, `inventory list`, `project task count`, `manufacturing count`. References are exact uppercase names for supported prefixes; numeric order shorthand checks a small set of common patterns. Results are capped at 50 rows. Amount aggregates are capped at 5000 records and separated by currency. Document totals include all matching statuses unless filtered; invoice totals are gross document amounts, not net revenue or payments. Supported date/status filters vary by model. Only a limited English/Bangla/Banglish grammar is recognized; unsupported filters are rejected. This is a deterministic assistant, not an LLM. No custom module discovery, HR, arbitrary questions, or persistent history.
 
-## Security
-`models/assistant.py` uses fixed business adapters, existing group membership, ACLs, record rules, field visibility and the user's default company. No sudo, SQL, external AI calls or writes to business records. Lists expose only explicitly listed stored noncomputed scalar fields and are capped at 50. No cross-company selection. This is a deterministic assistant, not a general AI chatbot. Legacy policy model is retained only for migration compatibility.
+## Security and architecture
+`models/assistant.py` uses explicit adapters for Sales, Purchase, Inventory, CRM, Project, Manufacturing and Accounting, checks existing groups and read ACLs, and queries through ORM under the current user and default company. Record rules and field access apply. No sudo, SQL, external service, or business writes. Only fixed fields are exposed; stored document totals and currency are read for analytics. `static/src/chat.js` calls the service; `chat.xml` renders escaped text and record cards. Legacy policy model and ACL are retained for upgrade compatibility; policy menu remains hidden.
 
 ## Proposed tests (not executed)
-Install and upgrade in a development DB; test sales manager and restricted sales user; verify purchase denial for sales-only user, record rule filtering, company isolation, date filters and unsupported questions; compare counts against Odoo list views. Verify top bar assets and hidden policy menu. Test no optional apps installed.
+- Install/upgrade in a development DB; verify chat at launcher and form views and confirm no style error originating from this addon.
+- Check exact order reference, shorthand, counts, list, date and status filters against Odoo views.
+- Check totals in multiple currencies, empty results and aggregate limit.
+- Test restricted sales user, purchase denial, field access, record rules and default company isolation.
+- Test missing optional apps, unsupported filters, and business write requests.
+- Test Enter, Shift+Enter, clear, scrolling and escaped message content.
 
-## Chat interface
-The panel is rendered through an OWL portal into the document body to avoid the systray stacking context. It opens on the right, scrolls messages automatically, and supports Enter to send and Shift+Enter for a new line. Test on the app launcher and form views after upgrading.
+See [CHANGELOG](CHANGELOG.md) for history.

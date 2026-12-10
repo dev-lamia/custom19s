@@ -30,9 +30,9 @@ class AiChat extends Component {
         this.state.messages.push({ text: question, user: true });
         try {
             const result = await this.orm.call("ai.assistant.service", "ask", [question]);
-            this.state.messages.push({ text: result.answer, data: result.data ? JSON.stringify(result.data, null, 2) : "", user: false });
+            this.state.messages.push({ text: result.answer, items: result.data?.items || [], user: false });
         } catch (error) {
-            this.state.messages.push({ text: error.data?.message || "Request failed. Contact your administrator.", user: false });
+            this.state.messages.push({ text: "Request failed or access was denied. Contact your administrator if this persists.", user: false });
         } finally { this.state.busy = false; }
     }
 }

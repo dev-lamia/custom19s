@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [19.0.3.0.0] — 2026-12-10
+
+### Fixed
+- [2026-12-10] Replace addon SCSS with inline body-portal layout to avoid dependency on stylesheet compilation for chat sizing.
+- [2026-12-10] Render readable record cards instead of raw JSON.
+
+### Added
+- [2026-12-10] Exact order reference lookup, limited numeric shorthand, yesterday and cancellation filters, currency-separated total and average document amounts, and an invoice adapter.
+- [2026-12-10] Broader command grammar and greeting response.
+
+### Documentation
+- [2026-12-10] Update usage, limitations and proposed tests. Runtime verification pending.
+
 ## [19.0.2.1.0] — 2026-12-10
 
 ### Fixed
