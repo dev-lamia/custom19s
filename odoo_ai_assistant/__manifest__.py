@@ -1,5 +1,5 @@
 {
-    'name': 'Odoo AI Assistant', 'version': '19.0.2.0.0',
+    'name': 'Odoo AI Assistant', 'version': '19.0.2.1.0',
     'author': 'Softeko_Lamia', 'category': 'Customizations',
     'license': 'LGPL-3', 'depends': ['base', 'web'],
     'data': ['security/security.xml', 'security/ir.model.access.csv', 'views/policy.xml'],

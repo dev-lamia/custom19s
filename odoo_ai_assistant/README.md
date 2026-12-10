@@ -2,7 +2,7 @@
 
 | Information | Value |
 |---|---|
-| Version | 19.0.2.0.0 |
+| Version | 19.0.2.1.0 |
 | Author | Softeko_Lamia |
 | Documentation updated | 2026-12-10 |
 | Status | Static validation only; runtime not tested |
@@ -18,3 +18,6 @@ Click AI in the backend top bar. Type `help` to see supported accessible modules
 
 ## Proposed tests (not executed)
 Install and upgrade in a development DB; test sales manager and restricted sales user; verify purchase denial for sales-only user, record rule filtering, company isolation, date filters and unsupported questions; compare counts against Odoo list views. Verify top bar assets and hidden policy menu. Test no optional apps installed.
+
+## Chat interface
+The panel is rendered through an OWL portal into the document body to avoid the systray stacking context. It opens on the right, scrolls messages automatically, and supports Enter to send and Shift+Enter for a new line. Test on the app launcher and form views after upgrading.

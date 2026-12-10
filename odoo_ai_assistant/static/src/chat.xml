@@ -1,12 +1,15 @@
 <templates xml:space="preserve"><t t-name="odoo_ai_assistant.Chat">
     <div class="o_ai_assistant">
         <button class="btn btn-link text-reset" t-on-click="toggle" title="AI Assistant" aria-label="AI Assistant"><i class="fa fa-comments"/> AI</button>
-        <section t-if="state.open" class="o_ai_panel shadow bg-view text-body">
+        <t t-if="state.open" t-portal="'body'">
+        <section class="o_ai_panel shadow bg-view text-body">
             <header class="d-flex align-items-center justify-content-between p-3 border-bottom"><strong>AI Assistant · Read only</strong><button class="btn btn-sm btn-secondary" t-on-click="toggle">Close</button></header>
-            <div class="o_ai_messages p-3"><p class="text-muted">No setup required. Try: help, sales count, pending purchase list.</p>
+            <div class="o_ai_messages p-3" t-ref="messages" aria-live="polite"><p class="text-muted">No setup required. Try: help, sales count, pending purchase list.</p>
                 <t t-foreach="state.messages" t-as="msg" t-key="msg_index"><div t-att-class="msg.user ? 'o_ai_user' : 'o_ai_reply'"><div t-esc="msg.text"/><pre t-if="msg.data" t-esc="msg.data"/></div></t>
+                <div t-if="state.busy" class="text-muted" role="status">Working...</div>
             </div>
-            <form class="p-3 border-top" t-on-submit="ask"><textarea class="form-control mb-2" rows="2" maxlength="2000" t-model="state.question" placeholder="Type help or sales count..."/><button class="btn btn-primary" type="submit" t-att-disabled="state.busy"> <t t-if="state.busy">Working...</t><t t-else="">Send</t></button><button class="btn btn-link" type="button" t-on-click="clear" t-att-disabled="state.busy">Clear</button></form>
+            <form class="p-3 border-top" t-on-submit="ask"><textarea class="form-control mb-2" rows="2" maxlength="2000" t-model="state.question" t-on-keydown="onKeydown" placeholder="Type help or sales count..."/><button class="btn btn-primary" type="submit" t-att-disabled="state.busy || !state.question.trim()"> <t t-if="state.busy">Working...</t><t t-else="">Send</t></button><button class="btn btn-link" type="button" t-on-click="clear" t-att-disabled="state.busy">Clear</button></form>
         </section>
+        </t>
     </div>
 </t></templates>
