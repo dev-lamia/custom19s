@@ -2,4 +2,7 @@
     <record id="group_audit_reader" model="res.groups">
         <field name="name">Chatter Log Reader</field>
     </record>
+    <record id="group_ai_assistant_access" model="res.groups">
+        <field name="name">AI Assistant Access</field>
+    </record>
 </odoo>

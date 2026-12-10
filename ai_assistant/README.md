@@ -1,8 +1,16 @@
 # AI Assistant
 
-Display name: **AI Assistant** | Technical module: `ai_assistant` | Version: `19.0.14.0.3`
+Display name: **AI Assistant** | Technical module: `ai_assistant` | Version: `19.0.14.0.5`
 
-## Packaging fix (19.0.14.0.3 — 2026-12-10)
+## Chat box visibility fix (19.0.14.0.5 — 2026-12-10)
+
+Odoo 19 moves `session.is_system` into `user.isSystem` and removes the original session property during user initialization. The systray now uses `user.isSystem` plus a dedicated `ai_assistant_enabled` session flag computed in `models/ir_http.py`. The root systray element is a list item and the button is labeled AI Assistant to distinguish it from Odoo's built-in AI.
+
+Administrators retain access. To enable the chat for another internal user, grant **AI Assistant Access** in Settings > Users & Companies > Users > Access Rights (Extra Rights), save, and reload that user's web client. The RPC independently checks the same group policy; portal/public users are not authorized. Granting this group does not grant audit log or business model ACLs. The central `global.audit.log` ACL remains administrator-only; non-administrators need an independently authorized data source configured in `ODOO_AI_MODELS` or will receive a no-readable-data-source error. Do not grant Settings administrator rights solely to enable the chat. Ollama must still be configured for answers, not for opening the popup.
+
+Upgrade the already installed `ai_assistant` module, restart as needed, and hard-refresh the browser. Verify the admin and an authorized internal user see the AI Assistant button, an unauthorized internal user does not, and a direct RPC from an unauthorized user fails. These are proposed runtime checks, not executed tests. Existing date-filter fix and retention remain unchanged.
+
+## Packaging fix (19.0.14.0.4 — 2026-12-10)
 
 ZIP files use Unix mode 0644 and directories 0755. The manifest sets application and installable to True, auto_install to False. This makes the module eligible for the Apps filter without adding a root menu. Existing deployments with unreadable files can run `docker exec -u root odoo19s-web chmod -R a+rX /mnt/extra-addons/ai_assistant`, restart Odoo and update Apps List. Existing module rename migration precautions below still apply. Runtime discovery not tested.
 
@@ -765,3 +773,7 @@ Back up the database. If the separate `odoo_ai_assistant` is installed, uninstal
 - Check non-system users cannot call the service, and verify native action domain and company scope.
 
 Runtime Odoo and Ollama integration tests have not been executed in the packaging environment.
+
+
+### Date filter troubleshooting (19.0.14.0.4)
+The default current-year filter uses `search_default_filter_event_date`, not `search_default_event_date`. Upgrade the module to refresh the stored action and view. Remove any saved favorite with an invalid datetime domain if the error persists. The date filter uses Odoo native user timezone; the retention cron remains unchanged.

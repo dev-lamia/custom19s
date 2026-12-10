@@ -4,3 +4,4 @@ from . import base
 from . import activity
 
 from . import assistant
+from . import ir_http

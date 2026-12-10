@@ -1,6 +1,6 @@
 {
     'name': 'AI Assistant',
-    'version': '19.0.14.0.3',
+    'version': '19.0.14.0.5',
     'author': 'Softeko_Lamia',
     'category': 'Customizations',
     'summary': 'Dedicated system audit logs and code comparisons',

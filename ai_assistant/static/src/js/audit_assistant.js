@@ -2,6 +2,7 @@
 import { Component, useState, useRef, useEffect } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 
 class AiChat extends Component {
@@ -35,8 +36,8 @@ class AiChat extends Component {
             const result = await this.orm.call("chatter.audit.assistant", "ask", [question, this.state.messages.slice(-7, -1).map(m => ({text: m.text, user: m.user}))]);
             this.state.messages.push({ text: result.answer, items: result.data?.items || [], action: result.data?.action, user: false });
         } catch (error) {
-            this.state.messages.push({ text: "Request failed. Verify AI service configuration and administrator access.", user: false });
+            this.state.messages.push({ text: "Request failed. Verify AI service configuration and AI Assistant access.", user: false });
         } finally { this.state.busy = false; }
     }
 }
-registry.category("systray").add("ai_assistant.audit_assistant", { Component: AiChat, isDisplayed: () => Boolean(session.is_system) }, { sequence: 30 });
+registry.category("systray").add("ai_assistant.audit_assistant", { Component: AiChat, isDisplayed: () => Boolean(user.isSystem || (user.isInternalUser && session.ai_assistant_enabled)) }, { sequence: 30 });

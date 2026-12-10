@@ -1,5 +1,20 @@
 # AI Assistant
 
+## [19.0.14.0.5] - 2026-12-10
+
+### Fixed
+- [2026-12-10] Use Odoo 19 `user.isSystem` instead of the removed `session.is_system` property for administrator systray visibility; add explicit session flag and accessible AI Assistant button.
+### Added
+- [2026-12-10] AI Assistant Access group for internal users, checked on the backend as well as the frontend. Existing model ACLs remain unchanged.
+### Documentation
+- [2026-12-10] Document user activation, data access limitations and proposed runtime checks. Static checks only.
+
+## [19.0.14.0.4] - 2026-12-10
+
+### Fixed
+- [2026-12-10] Separate the date filter name from the searchable datetime field in `views/audit_views.xml`; activate `search_default_filter_event_date` instead of assigning integer 1 to `event_date`. Preserve the native current-year filter. Static validation only; Odoo runtime not tested.
+
+
 ## [19.0.14.0.3] — 2026-12-10
 
 - [Fixed] [2026-12-10] Package addon files with readable Unix mode 0644 and directories with 0755.

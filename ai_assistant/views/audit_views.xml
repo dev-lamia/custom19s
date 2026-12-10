@@ -35,7 +35,7 @@
         <field name="arch" type="xml">
             <search>
                 <field name="actor_name"/><field name="actor_id"/><field name="record_name"/><field name="model_name"/><field name="affected_model"/><field name="record_id"/><field name="report_name"/><field name="xml_id"/><field name="action_name"/><field name="view_name"/><field name="ip_address"/><field name="operation"/><field name="company_id"/><field name="event_date"/>
-                <filter name="event_date" string="Date" date="event_date" default_period="year"/>
+                <filter name="filter_event_date" string="Date" date="event_date" default_period="year"/>
                 <filter name="technical" string="Technical Changes" domain="[('category','=','technical')]"/>
                 <filter name="code" string="Code Changes" domain="[('previous_code','!=',False)]"/>
                 <filter name="login" string="Login / Logout" domain="[('operation','in',['login','logout','login_failed'])]"/>
@@ -56,7 +56,7 @@
             </search>
         </field>
     </record>
-    <record id="action_global_audit_log" model="ir.actions.act_window"><field name="name">All Activity Logs</field><field name="res_model">global.audit.log</field><field name="view_mode">list,form</field><field name="search_view_id" ref="global_audit_log_search"/><field name="context">{'search_default_event_date': 1}</field></record>
+    <record id="action_global_audit_log" model="ir.actions.act_window"><field name="name">All Activity Logs</field><field name="res_model">global.audit.log</field><field name="view_mode">list,form</field><field name="search_view_id" ref="global_audit_log_search"/><field name="context">{'search_default_filter_event_date': 1}</field></record>
     <menuitem id="menu_global_audit_root" name="System Audit" parent="base.menu_custom" groups="base.group_system" sequence="95"/>
     <menuitem id="menu_global_audit_all" name="All Activity Logs" parent="menu_global_audit_root" action="action_global_audit_log" sequence="10"/>
 </odoo>

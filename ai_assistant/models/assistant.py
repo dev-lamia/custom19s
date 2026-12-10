@@ -93,9 +93,17 @@ class AuditAssistant(models.AbstractModel):
         return parse(raw)
 
     @api.model
+    def _can_use_assistant(self):
+        user = self.env.user
+        return bool(user.has_group('base.group_user') and (
+            user.has_group('base.group_system') or
+            user.has_group('ai_assistant.group_ai_assistant_access')
+        ))
+
+    @api.model
     def ask(self, question, history=None):
-        if self.env.su or not self.env.user.has_group('base.group_system'):
-            raise AccessError(_('System administrator access is required.'))
+        if self.env.su or not self._can_use_assistant():
+            raise AccessError(_('AI Assistant Access is required.'))
         if not isinstance(question, str) or not question.strip() or len(question) > 2000:
             raise ValidationError(_('Enter a question of up to 2000 characters.'))
         safe = self.with_context({}, allowed_company_ids=[self.env.user.company_id.id],
