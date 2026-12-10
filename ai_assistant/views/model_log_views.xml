@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="chatter_log_model_view_form" model="ir.ui.view">
+        <field name="name">chatter.log.model.form</field>
+        <field name="model">chatter.log.model</field>
+        <field name="arch" type="xml">
+            <form string="Customization Log" create="0" delete="0" edit="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <field name="model_id" options="{'no_open': True}"/>
+                        <field name="model"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="chatter_log_model_view_list" model="ir.ui.view">
+        <field name="name">chatter.log.model.list</field>
+        <field name="model">chatter.log.model</field>
+        <field name="arch" type="xml">
+            <list string="Customization Logs" create="0" delete="0">
+                <field name="name"/>
+                <field name="model"/>
+                <field name="write_date" string="Last Change"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="chatter_log_model_view_search" model="ir.ui.view">
+        <field name="name">chatter.log.model.search</field>
+        <field name="model">chatter.log.model</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="model"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_chatter_log_model" model="ir.actions.act_window">
+        <field name="name">Customization Logs</field>
+        <field name="res_model">chatter.log.model</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_chatter_log_model" name="Customization Logs"
+              parent="base.menu_custom" action="action_global_audit_log"
+              groups="base.group_system" sequence="200"/>
+</odoo>
