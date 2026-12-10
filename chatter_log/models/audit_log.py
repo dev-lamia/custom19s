@@ -17,7 +17,31 @@ class GlobalAuditLog(models.Model):
     operation = fields.Selection([
         ('create', 'Create'), ('write', 'Update'), ('unlink', 'Delete'),
         ('archive', 'Archive'), ('unarchive', 'Unarchive'),
+        ('login', 'Login'), ('logout', 'Logout'), ('login_failed', 'Failed Login'),
+        ('view', 'Open View'), ('read', 'Read'), ('search', 'Search / Filter / Group By'),
+        ('action', 'Action'), ('export', 'Export'), ('import', 'Import'),
+        ('report', 'Report'), ('download', 'Download'),
     ], string='Operation', required=True, index=True)
     details = fields.Text(string='Changes')
     category = fields.Selection([('technical', 'Technical'), ('business', 'Business')],
                                 string='Category', index=True)
+
+    company_id = fields.Many2one('res.company', string='Company', index=True)
+    affected_model = fields.Char(string='Affected Model', index=True)
+    source = fields.Char(string='Source', index=True)
+    route = fields.Char(string='Request Route')
+    view_type = fields.Char(string='View Type', index=True)
+    view_name = fields.Char(string='View / Template Name')
+    xml_id = fields.Char(string='XML ID', index=True)
+    report_name = fields.Char(string='Report Name', index=True)
+    action_name = fields.Char(string='Action / Method', index=True)
+    action_id = fields.Integer(string='Action ID')
+    ip_address = fields.Char(string='IP Address', index=True)
+    user_agent = fields.Char(string='Browser / OS')
+    outcome = fields.Selection([('success', 'Success'), ('failed', 'Failed'),
+                                ('observed', 'Client Observed')], default='success', index=True)
+    summary_html = fields.Html(string='Change Summary', sanitize=True, sanitize_style=False)
+    code_diff_html = fields.Html(string='Code Diff', sanitize=True, sanitize_style=False)
+    previous_code = fields.Text(string='Previous Code')
+    new_code = fields.Text(string='New Code')
+    search_structure = fields.Text(string='Search / Group Structure')

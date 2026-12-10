@@ -36,7 +36,7 @@ INTERNAL_ONLY_GROUPS = {'base.group_user'}
 CUSTOMIZATION_MODELS = ('ir.ui.menu', 'ir.ui.view', 'ir.model.fields',
                         'ir.model.fields.selection', 'ir.actions.act_window',
                         'ir.actions.report', 'ir.actions.server', 'base.automation',
-                        'ir.model.access', 'ir.rule')
+                        'ir.model.access', 'ir.rule', 'ir.cron')
 # Customization fields whose values are shown; expressions and code never are.
 TECH_VALUE_TYPES = {'char', 'boolean', 'selection', 'integer', 'many2one', 'many2many',
                     'reference'}
@@ -136,6 +136,8 @@ class Base(models.AbstractModel):
             'record_name': record_name, 'actor_id': actor.id,
             'actor_name': actor.name, 'operation': operation, 'details': details,
             'category': 'technical' if self._name.startswith(TECHNICAL_PREFIXES) else 'business',
+            'company_id': self.env.company.id, 'affected_model': affected_model or False,
+            'source': self._global_audit_source()[0], 'route': self._global_audit_source()[1],
         })
         title = self._global_audit_title(operation, changes)
         # Publish supported, non-group-restricted values in internal notes.
@@ -193,46 +195,22 @@ class Base(models.AbstractModel):
                 title, (' — ' + record_name) if self._name.startswith(TECHNICAL_PREFIXES) else '')
             if lines:
                 body += Markup('<ul>') + Markup('').join(lines) + Markup('</ul>')
-        target = self if operation != 'unlink' and self._global_audit_has_chatter() else None
-        targets = []  # (chatter record, include code)
-        customization_log = None
-        if self._name in CUSTOMIZATION_MODELS:
-            if affected_model is not None:
-                customization_log = self._global_audit_customization_log(affected_model)
-            target = self._global_audit_studio_target(actor)
-            if target:
-                targets.append((target.with_user(actor), False))
-            if customization_log:
-                targets.append((customization_log, True))
-        elif self._name.startswith(TECHNICAL_PREFIXES):
-            target = None
-        elif target:
-            targets.append((target.with_user(actor), False))
-        if self._name == 'ir.ui.view' and operation != 'unlink' and self._global_audit_is_report():
-            if not view_notes or self._global_audit_is_backup():
-                return
-        code_changes = [change for change in (code_changes or []) if change[1] != change[2]]
-        if not (lines or code_changes or operation != 'write'):
-            return
-        if self._name in CUSTOMIZATION_MODELS:
-            body += Markup('<p style="color: #6e7781; margin: 0"><em>%s</em></p>') % (
-                self._global_audit_source_line(actor))
-        for chatter, with_code in targets:
-            note = body
-            if code_changes and with_code:
-                note += self._global_audit_code_body(code_changes)
-            elif code_changes and customization_log:
-                note += Markup('<p><em>%s</em></p>') % _(
-                    'Previous and new code: see the Customization Log of this model.')
-            try:
-                with self.env.cr.savepoint():
-                    message = chatter.with_context(_global_audit_internal=True)._message_log(
-                        body=note, author_id=actor.partner_id.id)
-                    if code_changes and with_code:
-                        self._global_audit_attach_code(message, chatter, code_changes, record_name)
-            except Exception:
-                _logger.warning('Chatter note failed for %s:%s', self._name, record_id,
-                                exc_info=True)
+        # Store the existing GitHub-style renderer in the dedicated audit form.
+        # Do not post audit messages to business or customization chatter.
+        pairs = self._global_audit_unique_code(code_changes or [])
+        values = {'summary_html': body}
+        if pairs:
+            values.update({
+                'code_diff_html': self._global_audit_code_body(pairs),
+                'previous_code': '\n\n'.join('%s\n%s' % (label, old) for label, old, new in pairs),
+                'new_code': '\n\n'.join('%s\n%s' % (label, new) for label, old, new in pairs),
+            })
+        if self._name == 'ir.ui.view' and operation != 'unlink' and self.exists():
+            report = self._global_audit_report_record() if self._global_audit_is_report() else None
+            values.update({'view_type': self.type, 'view_name': self.name,
+                           'xml_id': self._global_audit_view_identity(),
+                           'report_name': report.name if report else False})
+        log.write(values)
 
     def _global_audit_view_identity(self):
         """Technical ID of a view (e.g. quality_control.quality_check_view_tree)."""
@@ -297,7 +275,7 @@ class Base(models.AbstractModel):
             parts.append(box)
             if cut:
                 parts.append(Markup('<p style="color: #6e7781"><em>%s</em></p>') % _(
-                    '%s more lines: see the attached previous and new code.', cut))
+                    '%s more lines: see the Previous Code and New Code tabs.', cut))
         return Markup('').join(parts)
 
     def _global_audit_attach_code(self, message, chatter, code_changes, record_name):
@@ -325,8 +303,10 @@ class Base(models.AbstractModel):
             return {}
         result = {}
         wanted = {'arch_db' if name in ('arch', 'arch_base', 'arch_db') else name for name in names}
-        record = self.sudo()
+        record = self.with_user(self.env.uid).sudo(False)
         for name in wanted:
+            if any(part in name.lower() for part in SECRET_PARTS):
+                continue
             field = self._fields.get(name)
             if (not field or not field.store or field.type not in ('text', 'char', 'html')
                     or not (name in CODE_FIELD_NAMES
@@ -454,7 +434,7 @@ class Base(models.AbstractModel):
             return self.res_model or ''
         if name == 'ir.actions.report':
             return self.model or ''
-        if name in ('ir.actions.server', 'base.automation', 'ir.model.access', 'ir.rule'):
+        if name in ('ir.actions.server', 'base.automation', 'ir.model.access', 'ir.rule', 'ir.cron'):
             return self.sudo().model_id.model or ''
         if name == 'ir.ui.menu':
             action = self.sudo().action

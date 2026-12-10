@@ -49,6 +49,6 @@
     </record>
 
     <menuitem id="menu_chatter_log_model" name="Customization Logs"
-              parent="base.menu_custom" action="action_chatter_log_model"
+              parent="base.menu_custom" action="action_global_audit_log"
               groups="base.group_system" sequence="200"/>
 </odoo>

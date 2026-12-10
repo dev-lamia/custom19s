@@ -47,14 +47,7 @@ class ChatterLogModel(models.Model):
         """Open a model's customization log (used by the form/list gear menu)."""
         if not self.env.user.has_group('base.group_system'):
             return False
-        log = self._get_for_model(model_name or '')
-        if not log:
-            return False
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Customization Log'),
-            'res_model': self._name,
-            'res_id': log.id,
-            'views': [(False, 'form')],
-            'target': 'current',
-        }
+        action = self.env.ref('chatter_log.action_global_audit_log').sudo().read()[0]
+        action['domain'] = [('category', '=', 'technical'),
+                            ('affected_model', '=', model_name or False)]
+        return action
