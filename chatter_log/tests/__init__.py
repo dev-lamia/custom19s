@@ -1,2 +1,4 @@
 from . import test_audit
 from . import test_studio_http
+
+from . import test_upgrade_guard

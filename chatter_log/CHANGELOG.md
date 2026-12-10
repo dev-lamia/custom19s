@@ -1,3 +1,11 @@
+# Upgrade schema guard hotfix
+
+## [19.0.13.0.1] - 2026-12-10 (source update; deployment not verified)
+
+- [Fixed] [2026-12-10] Prevent audit INSERTs before all stored `global.audit.log` columns exist, including `affected_model`. Apply the schema guard to ORM and activity capture.
+- [Compatibility] [2026-12-10] Let Odoo manage schema migration; no manual DDL or historical log deletion. Capture is temporarily skipped while storage is incomplete.
+- [Test] [2026-12-10] Add proposed regression tests for missing columns/table, install mode and resumed logging. Runtime execution not performed.
+
 # Dedicated audit extension
 
 ## [19.0.13.0.0] - 2026-12-10 (source update; deployment not verified)

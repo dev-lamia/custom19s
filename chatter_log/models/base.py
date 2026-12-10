@@ -9,6 +9,7 @@ from markupsafe import Markup
 from odoo import api, fields, models, _
 from odoo.tools import html2plaintext
 
+from .audit_log import audit_storage_ready
 from .view_diff import semantic_changes
 from .report_diff import report_changes
 from .code_diff import counts_html, diff_html, pretty as code_pretty
@@ -63,7 +64,7 @@ class Base(models.AbstractModel):
                 and self.env.registry.ready
                 and not self._transient and self._auto
                 and not self._name.startswith(EXCLUDED_PREFIXES)
-                and 'global.audit.log' in self.env.registry.models)
+                and audit_storage_ready(self.env))
 
     def _global_audit_skip_field(self, name, field, explicit=False):
         """True if a field must not be logged.

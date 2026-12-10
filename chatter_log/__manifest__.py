@@ -1,6 +1,6 @@
 {
     'name': 'Chatter Log',
-    'version': '19.0.13.0.0',
+    'version': '19.0.13.0.1',
     'author': 'Softeko_Lamia',
     'category': 'Customizations',
     'summary': 'Dedicated system audit logs and code comparisons',

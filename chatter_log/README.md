@@ -1,6 +1,12 @@
-# Dedicated System Audit — 19.0.13.0.0
+# Dedicated System Audit — 19.0.13.0.1
 
 Documentation updated: 2026-12-10. Source edited and statically checked; Odoo runtime not tested.
+
+## Upgrade hotfix — 2026-12-10
+
+Version 19.0.13.0.1 checks the physical audit table through Odoo's `table_columns` helper before capturing ORM and session/client activity. A ready Python registry does not guarantee that newly declared database columns exist. If the table or any stored column is missing, audit capture is temporarily skipped, allowing the normal ORM upgrade to create the schema. No manual DDL, deletion, or audit history migration is performed. Capture resumes on subsequent calls after the schema is complete; skipped events are not backfilled. The schema check is uncached and adds a database metadata query per eligible operation. Runtime performance and compatibility with third-party permission overrides are not verified.
+
+Back up the database, stop Odoo workers, replace the addon, and run `odoo -c /etc/odoo/odoo.conf -d DATABASE_NAME -u chatter_log --stop-after-init` (adapt executable and config path). Restart Odoo only after a successful upgrade. New proposed regression tests are in `tests/test_upgrade_guard.py`; they require an Odoo test database and were not executed here.
 
 Open **System Audit → All Activity Logs** (system administrators only). Native search, custom filters, date grouping, user/model/operation/company grouping and favorites are provided. Open a record to see Overview, Code Diff, Previous Code, New Code and Technical Details. Existing GitHub-style XML/Python/domain renderer is reused; full before/after text is stored separately. New custom audit messages are no longer posted to chatter; standard Odoo chatter is unaffected. Existing historical chatter is retained, not migrated. The gear menu opens the affected model’s technical audit records.
 

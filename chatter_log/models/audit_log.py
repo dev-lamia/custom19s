@@ -1,4 +1,21 @@
 from odoo import api, fields, models, _
+from odoo.tools.sql import table_columns
+
+
+def audit_storage_ready(env):
+    """Check physical storage, not just the loaded Python registry.
+
+    The web upgrade path can write records before the ORM adds new columns.
+    Do not cache this result: schema changes can occur during an upgrade.
+    """
+    if (env.context.get('install_mode') or not env.registry.ready
+            or 'global.audit.log' not in env.registry.models):
+        return False
+    log = env['global.audit.log']
+    required = {name for name, field in log._fields.items()
+                if field.store and field.column_type}
+    return required.issubset(table_columns(env.cr, log._table))
+
 
 
 class GlobalAuditLog(models.Model):

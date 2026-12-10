@@ -5,6 +5,8 @@ import re
 from odoo import api, models
 from odoo.http import request
 
+from .audit_log import audit_storage_ready
+
 _logger = logging.getLogger(__name__)
 
 
@@ -14,7 +16,7 @@ class AuditActivity(models.Model):
     @api.model
     def _record_activity(self, operation, **values):
         actor = self.env.user
-        if not actor or not self.env.registry.ready:
+        if not actor or not audit_storage_ready(self.env):
             return
         try:
             with self.env.cr.savepoint():
