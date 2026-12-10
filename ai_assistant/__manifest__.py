@@ -1,6 +1,6 @@
 {
     'name': 'AI Assistant',
-    'version': '19.0.14.0.2',
+    'version': '19.0.14.0.3',
     'author': 'Softeko_Lamia',
     'category': 'Customizations',
     'summary': 'Dedicated system audit logs and code comparisons',
@@ -21,5 +21,6 @@
     'external_dependencies': {'python': ['requests']},
     'license': 'LGPL-3',
     'installable': True,
-    'application': False,
+    'application': True,
+    'auto_install': False,
 }

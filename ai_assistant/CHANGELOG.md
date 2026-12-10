@@ -1,5 +1,11 @@
 # AI Assistant
 
+## [19.0.14.0.3] — 2026-12-10
+
+- [Fixed] [2026-12-10] Package addon files with readable Unix mode 0644 and directories with 0755.
+- [Changed] [2026-12-10] Enable Apps listing via application=True; explicitly disable auto-install. Existing menu and business logic unchanged.
+- [Docs] [2026-12-10] Document file permission recovery and Apps List refresh. Runtime not tested.
+
 ## [19.0.14.0.2] — 2026-12-10
 
 - [Changed] Technical addon name from `chatter_log` to `ai_assistant`; update asset paths, OWL templates, service/storage namespaces and qualified XML ID references.

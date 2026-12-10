@@ -1,6 +1,10 @@
 # AI Assistant
 
-Display name: **AI Assistant** | Technical module: `ai_assistant` | Version: `19.0.14.0.2`
+Display name: **AI Assistant** | Technical module: `ai_assistant` | Version: `19.0.14.0.3`
+
+## Packaging fix (19.0.14.0.3 — 2026-12-10)
+
+ZIP files use Unix mode 0644 and directories 0755. The manifest sets application and installable to True, auto_install to False. This makes the module eligible for the Apps filter without adding a root menu. Existing deployments with unreadable files can run `docker exec -u root odoo19s-web chmod -R a+rX /mnt/extra-addons/ai_assistant`, restart Odoo and update Apps List. Existing module rename migration precautions below still apply. Runtime discovery not tested.
 
 ## Technical module rename (19.0.14.0.2 — 2026-12-10)
 
