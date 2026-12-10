@@ -1,6 +1,20 @@
-# Dedicated System Audit — 19.0.13.0.1
+# AI Assistant
+
+Display name: **AI Assistant** | Technical module: `chatter_log` | Version: `19.0.14.0.1`
+
+# Dedicated System Audit — 19.0.13.0.3
 
 Documentation updated: 2026-12-10. Source edited and statically checked; Odoo runtime not tested.
+
+## Calendar-year retention — 19.0.13.0.3 (2026-12-10)
+
+- Scope: `global.audit.log` only (central business changes, technical code snapshots, login/logout and observed web activities). Historical chatter on other models and business records are not purged.
+- Retention is **January 1 through December 31**, not rolling 365 days. The cutoff is January 1 at 00:00 Asia/Dhaka, converted to naive UTC for the indexed `event_date` field. The strict `<` comparison preserves events exactly at the boundary. Missing timestamps are not deleted by this rule.
+- First installation begins capture once the registry and audit schema are ready; no invented pre-install events or automatic historical reconstruction. Existing central logs in the current year are preserved on upgrade.
+- `data/audit_retention_cron.xml` registers **System Audit: Calendar Year Cleanup**, active daily, initially due immediately after installation/upgrade that introduces it. The actual time depends on the scheduler; it is not guaranteed to run at midnight. With a running scheduler, prior-year logs are permanently removed on the first eligible run after rollover, in batches of 500, using Odoo 19 `_commit_progress`. Downtime or a large backlog can delay cleanup. The server does not restart on January 1.
+- Default native date filter is current year (UI timezone); group by Year, Month, Week or Day. Set user timezone to Asia/Dhaka for consistent year boundaries. Existing saved favorites may override the default filter. Search remains editable. Null-dated records may be inspected by clearing the filter.
+- The existing schema guard remains intact. Cleanup uses ORM unlink, elevated privileges only inside the private scheduled method, and suppresses audit recursion. No new columns or manual SQL are required. Back up or export required historical audit logs before upgrade: the first cron can permanently delete prior-year central history.
+- Administrators may inspect or disable the cron in Settings → Technical → Scheduled Actions. Proposed Odoo tests in `tests/test_retention.py` cover the exact boundary and business record preservation; runtime not executed here.
 
 ## Upgrade hotfix — 2026-12-10
 
@@ -8,9 +22,9 @@ Version 19.0.13.0.1 checks the physical audit table through Odoo's `table_column
 
 Back up the database, stop Odoo workers, replace the addon, and run `odoo -c /etc/odoo/odoo.conf -d DATABASE_NAME -u chatter_log --stop-after-init` (adapt executable and config path). Restart Odoo only after a successful upgrade. New proposed regression tests are in `tests/test_upgrade_guard.py`; they require an Odoo test database and were not executed here.
 
-Open **System Audit → All Activity Logs** (system administrators only). Native search, custom filters, date grouping, user/model/operation/company grouping and favorites are provided. Open a record to see Overview, Code Diff, Previous Code, New Code and Technical Details. Existing GitHub-style XML/Python/domain renderer is reused; full before/after text is stored separately. New custom audit messages are no longer posted to chatter; standard Odoo chatter is unaffected. Existing historical chatter is retained, not migrated. The gear menu opens the affected model’s technical audit records.
+Open **Settings → Technical → System Audit → All Activity Logs** (system administrators only). Native search, custom filters, date grouping, user/model/operation/company grouping and favorites are provided. Open a record to see Overview, Code Diff, Previous Code, New Code and Technical Details. Existing GitHub-style XML/Python/domain renderer is reused; full before/after text is stored separately. New custom audit messages are no longer posted to chatter; standard Odoo chatter is unaffected. Existing historical chatter is retained, not migrated. The gear menu opens the affected model’s technical audit records.
 
-Server ORM create/write/delete/archive tracking is retained. Credential acceptance and explicit logout are recorded, but credential acceptance is not proof of completed MFA. Client view and RPC activity is best-effort, marked Client Observed, with only search field/operator metadata (not operands). Client events may be lost or fabricated; not a security-grade record. Failed logins, session duration/expiry, all downloads, direct SQL/filesystem changes and exhaustive server/API read tracking are not implemented. Admin-only audit access is global across companies. Code snapshots may contain business-sensitive literals: restrict access and define a retention policy before deployment. No retention automation is supplied. Old tests expecting chatter notes need updating. Back up and test on staging before upgrading.
+Server ORM create/write/delete/archive tracking is retained. Credential acceptance and explicit logout are recorded, but credential acceptance is not proof of completed MFA. Client view and RPC activity is best-effort, marked Client Observed, with only search field/operator metadata (not operands). Client events may be lost or fabricated; not a security-grade record. Failed logins, session duration/expiry, all downloads, direct SQL/filesystem changes and exhaustive server/API read tracking are not implemented. Admin-only audit access is global across companies. Code snapshots may contain business-sensitive literals: restrict access and define a retention policy before deployment. Calendar-year retention is supplied as described above. Old tests expecting chatter notes need updating. Back up and test on staging before upgrading.
 
 The following original documentation describes the previous 19.0.12.0.0 behavior, not the new audit presentation.
 
@@ -686,3 +700,41 @@ No addon-specific customer/product master data is required to install. Business 
 ## Changelog and evidence
 
 For existing features, historical versions, known test claims, migrations and this documentation-only update, see [CHANGELOG.md](CHANGELOG.md). The changelog separates **current functionality verified in code**, **dated historical changes recorded in existing documentation** and the **2026-12-10 documentation revision**. It does not invent releases or imply that Odoo runtime testing occurred during this update.
+
+
+### Settings-only navigation (19.0.13.0.2)
+
+The existing System Audit menu is now nested under Settings → Technical (`base.menu_custom`). Its XML ID is preserved so upgrading moves the existing menu rather than creating a new app. The module remains `application=False`; audit permissions and tracking are unchanged. Runtime menu visibility has not been tested.
+
+## Integrated natural-language audit search (19.0.14.0.0)
+
+One addon, `chatter_log`, contains the existing Settings → Technical → System Audit views and the AI systray chat. No separate assistant addon is required. The original keyword parser is not included. An administrator's question is translated by a local Ollama model into a structured model, domain, fields, grouping and aggregation plan. The backend validates the plan and uses native `search_count`, `search_read` and `_read_group` under the requesting user's access rights. The result includes an Open matching records button with the same domain and grouping. Native record views retain their own permissions. The chat does not create, write, delete or run arbitrary SQL/Python.
+
+### Setup
+
+Install Ollama on a trusted machine reachable by Odoo, then run `ollama pull qwen2.5:7b` and start the Ollama service. Set Odoo process environment variables as needed:
+
+| Variable | Default / purpose |
+|---|---|
+| `ODOO_AI_OLLAMA_URL` | `http://127.0.0.1:11434` — trusted Ollama endpoint; use an appropriate private hostname for containers |
+| `ODOO_AI_OLLAMA_MODEL` | `qwen2.5:7b` |
+| `ODOO_AI_MODELS` | Empty — audit logs only. Optional comma-separated technical model names for current business data; enable only reviewed models. |
+| `ODOO_AI_SUMMARIZE` | `1` — local model receives bounded scalar result evidence to produce a narrative; set `0` for ORM results only. Questions, schema and recent chat text are still sent to Ollama. Text/code fields are shown directly rather than sent for summarization. |
+
+No external API key is needed. The service must be installed and running; there is no keyword fallback. Protect the Ollama endpoint, do not expose it publicly, and do not configure an untrusted remote URL. The LLM may misinterpret a question, so inspect the actual matching records and evidence. Search results are limited to 50 rows/groups, but count is the complete matching count. A count of archived events is not the number of currently archived orders. The audit model is always the default; optional business models require explicit administrator configuration rather than unrestricted registry access. The assistant uses the user's primary company plus company-neutral records where a company field is available. Audit access remains system-administrator-only. No previous unrecorded activity is reconstructed; existing calendar-year retention still applies.
+
+### Upgrade / consolidation
+
+Back up the database. If the separate `odoo_ai_assistant` is installed, uninstall it through Apps first (review dependencies and any customizations), then replace/upgrade `chatter_log`. Do not delete the old addon files while it is installed. The unified module preserves the `chatter_log` technical name and does not migrate old assistant policies or chat state. The existing audit database and menu identifiers remain unchanged.
+
+### Proposed QA
+
+- Ask in Banglish about login history and group by user; compare the native search results with the response.
+- Ask for archived sale order events; compare `operation=archive` and `model_name=sale.order` with native search.
+- Ask who changed a report and request previous/new code; compare the result with the Audit Log form.
+- Ask a follow-up question; verify recent chat context is used.
+- Try unauthorized model, field, SQL and write requests; verify rejection or read-only results.
+- Disable Ollama; verify a configuration error and no fallback fabricated data.
+- Check non-system users cannot call the service, and verify native action domain and company scope.
+
+Runtime Odoo and Ollama integration tests have not been executed in the packaging environment.

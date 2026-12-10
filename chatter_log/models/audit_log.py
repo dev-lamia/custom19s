@@ -1,3 +1,6 @@
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
 from odoo import api, fields, models, _
 from odoo.tools.sql import table_columns
 
@@ -16,6 +19,16 @@ def audit_storage_ready(env):
                 if field.store and field.column_type}
     return required.issubset(table_columns(env.cr, log._table))
 
+
+
+def audit_year_start_utc(now=None):
+    """Return the Dhaka calendar-year boundary as a naive UTC datetime."""
+    now = fields.Datetime.to_datetime(now if now is not None else fields.Datetime.now())
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    local = now.astimezone(ZoneInfo('Asia/Dhaka'))
+    start = datetime(local.year, 1, 1, tzinfo=local.tzinfo)
+    return start.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 class GlobalAuditLog(models.Model):
@@ -62,3 +75,24 @@ class GlobalAuditLog(models.Model):
     previous_code = fields.Text(string='Previous Code')
     new_code = fields.Text(string='New Code')
     search_structure = fields.Text(string='Search / Group Structure')
+
+    @api.model
+    def _purge_previous_year_batch(self, limit=500):
+        """Delete only dated central audit records before the current year."""
+        if not audit_storage_ready(self.env):
+            return 0, 0
+        logs = self.sudo().with_context(
+            _global_audit_internal=True, tracking_disable=True, active_test=False,
+        )
+        domain = [('event_date', '<', audit_year_start_utc())]
+        expired = logs.search(domain, order='event_date, id', limit=limit)
+        count = len(expired)
+        if expired:
+            expired.unlink()
+        return count, logs.search_count(domain)
+
+    @api.model
+    def _cron_purge_previous_year(self):
+        """Odoo scheduler commits and repeats batches while work remains."""
+        processed, remaining = self._purge_previous_year_batch()
+        self.env['ir.cron']._commit_progress(processed, remaining=remaining)

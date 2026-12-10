@@ -1,4 +1,28 @@
+# Calendar-year retention update
+
+## [19.0.14.0.1] — 2026-12-10
+
+- [Update] Rename the module display name to AI Assistant; technical name, menus and functionality unchanged.
+
+## [19.0.13.0.3] - 2026-12-10 (source update; deployment not verified)
+
+### [Added]
+- [2026-12-10] Daily scheduled cleanup of central audit records dated before January 1 Asia/Dhaka, using indexed UTC event timestamps and ORM batches of 500 (`models/audit_log.py`, `data/audit_retention_cron.xml`).
+- [2026-12-10] Default native current-year search and year/month/week grouping (`views/audit_views.xml`).
+- [2026-12-10] Proposed boundary and business-record preservation tests (`tests/test_retention.py`); Odoo runtime not executed.
+
+### [Compatibility]
+- [2026-12-10] Existing schema upgrade guard and Settings-only menu preserved. No historical backfill or purge of ordinary business chatter. First eligible cron permanently deletes previous-year central audit logs; backup recommended.
+
+### [Docs]
+- [2026-12-10] Documented retention timezone, scheduler timing, scope, and limitations in README.
+
 # Upgrade schema guard hotfix
+
+## [19.0.13.0.2] - 2026-12-10
+
+### [Changed]
+- [2026-12-10] Move System Audit under Settings → Technical; preserve the existing menu XML ID and admin restriction. No audit logic changes. Runtime verification pending.
 
 ## [19.0.13.0.1] - 2026-12-10 (source update; deployment not verified)
 
@@ -300,3 +324,11 @@ This is a **baseline description of features currently present**, **not a claim 
 | All other files in source ZIP | Preserved byte-for-byte | No source logic, manifest, assets, configuration, security or test changes |
 
 Read [README.md](README.md) for exact process flows, ACL detail, model/field mappings, tests and operational limitations. This changelog intentionally does not claim previously existing features were introduced on the documentation update date.
+
+## [19.0.14.0.0] — 2026-12-10 (source update; runtime not verified)
+
+- [Added] Consolidated the assistant UI and dynamic read-only LLM query engine into `chatter_log`.
+- [Added] Validated ORM domain, grouping, counts, lists and numeric aggregations; native matching-record action and bounded chat context.
+- [Security] System-admin access, no sudo in assistant queries, primary-company scope, visible stored field validation, sensitive field-name exclusions and administrator-opt-in business models.
+- [Changed] Replaced the legacy hardcoded question adapters with local Ollama planning; no separate assistant module required.
+- [Docs] Documented setup, migration and limitations. Calendar-year retention and existing audit views preserved.
