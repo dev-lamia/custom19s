@@ -1,0 +1,6 @@
+.o_ai_panel { position: fixed; right: 16px; top: 58px; width: min(440px, calc(100vw - 32px)); z-index: 1050; border: 1px solid #aaa; border-radius: 12px; overflow: hidden; }
+.o_ai_messages { max-height: 55vh; overflow: auto; }
+.o_ai_user, .o_ai_reply { padding: 10px; margin-bottom: 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.o_ai_user { background: rgba(135,90,123,.16); margin-left: 25px; }
+.o_ai_reply { background: rgba(128,128,128,.10); margin-right: 15px; }
+.o_ai_reply pre { white-space: pre-wrap; font-size: 12px; }
