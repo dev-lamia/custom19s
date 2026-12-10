@@ -1,13 +1,13 @@
 # Changelog
 
-## [Unreleased] - 2026-12-10
+## [Unreleased] — 2026-12-10
 
-### Added
-- Initial read-only assistant source: policy-based model and field catalog, JSON query validation, list/count and configured guidance, OWL chat, OpenAI/Gemini/Ollama adapters.
+### Changed
+- [2026-12-10] Replace manual data policies and provider-dependent queries with fixed local read-only command adapters. Retain legacy policy model for upgrade compatibility and hide its menu.
+- [2026-12-10] Add local date/status filtering and help examples. No external API or credentials required.
 
 ### Documentation
-- Installation, configuration, security boundaries, limitations and proposed tests in README.
+- [2026-12-10] Document supported commands, upgrade steps and limitations.
 
-## [19.0.1.0.0]
-
-Release date: Not verified (initial generated manifest version; no deployed release or runtime evidence).
+## [19.0.1.0.0] — Date: Not verified
+- Previous supplied baseline: manual policies and optional cloud/local provider integration.
